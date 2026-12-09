@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
-import { Courier_Prime, JetBrains_Mono, Press_Start_2P } from "next/font/google";
+import { JetBrains_Mono, Press_Start_2P } from "next/font/google";
+import { Footer } from "@/components/footer";
+import { Nav } from "@/components/nav";
 import "./globals.css";
 
-const pressStart = Press_Start_2P({
-  weight: "400",
+const pixel = Press_Start_2P({
+  variable: "--font-pixel",
   subsets: ["latin"],
-  variable: "--font-press-start",
+  weight: "400",
 });
 
-const jetbrains = JetBrains_Mono({
-  weight: ["400", "500", "700"],
+const mono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
   subsets: ["latin"],
   variable: "--font-jetbrains",
 });
@@ -21,20 +23,21 @@ const courierPrime = Courier_Prime({
 });
 
 export const metadata: Metadata = {
-  title: "Arcade Vault",
-  description: "Juega y compite por el puntaje más alto.",
+  title: "Arcade Vault · Portal Retro",
+  description: "Juega y compite por la puntuación más alta.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="es"
-      className={`${pressStart.variable} ${jetbrains.variable} ${courierPrime.variable}`}
-    >
+    <html lang="es" className={`${pixel.variable} ${mono.variable}`}>
       <body>
-        <div className="av-bg" aria-hidden="true" />
-        <div className="av-noise" aria-hidden="true" />
-        <div id="root">{children}</div>
+        <div className="av-bg" />
+        <div className="av-noise" />
+        <div className="av-root">
+          <Nav />
+          <main className="av-main">{children}</main>
+          <Footer />
+        </div>
       </body>
     </html>
   );
