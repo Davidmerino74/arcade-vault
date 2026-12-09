@@ -3,9 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-export function AuthForm() {
+export function AuthForm({ initialTab = "in" }: { initialTab?: "in" | "up" }) {
   const router = useRouter();
-  const [tab, setTab] = useState<"in" | "up">("in");
+  const [tab, setTab] = useState<"in" | "up">(initialTab);
 
   const submit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
