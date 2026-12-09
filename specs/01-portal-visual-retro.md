@@ -1,6 +1,6 @@
 # SPEC 01 — Portal visual retro (UI completa sin juegos)
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** Ninguna
 > **Date:** 2026-12-09
 > **Objective:** Portar a Next.js (App Router) la plantilla visual de `references/templates/` — biblioteca, detalle, reproductor, auth y Salón de la Fama — con datos mock y sin implementar ningún juego.
