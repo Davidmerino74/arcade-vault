@@ -10,13 +10,6 @@ Arcade Vault: online platform to play games and compete for highest score. Early
 
 Workflow is Spec Driven Design via `/spec` and `/spec-impl` skills (from `npx skills@latest add Klerith/fernando-skills`). Follow those skills' conventions when adding features.
 
-## Commands
-
-- `npm run dev` — dev server (Turbopack)
-- `npm run build` — production build (also type-checks)
-- `npm run lint` — ESLint (flat config, `eslint-config-next` core-web-vitals + typescript)
-- No test runner configured yet.
-
 ## Stack & config notes
 
 - Next.js 16.5.1 App Router (`app/`), React 19.3, TypeScript strict, path alias `@/*` → repo root.
@@ -24,3 +17,7 @@ Workflow is Spec Driven Design via `/spec` and `/spec-impl` skills (from `npx sk
 - `next.config.ts` enables `cacheComponents` and `partialPrefetching` — affects data fetching/caching semantics (dynamic data needs `<Suspense>` / `"use cache"`); read the docs for these before writing data-loading code.
 - Tailwind CSS v4, wired via `@tailwindcss/turbopack` loader in `next.config.ts` (no `tailwind.config`, no PostCSS config). Theme tokens defined with `@theme inline` in `app/globals.css`.
 - `experimental.agentFeedback` is on: AGENTS.md feedback-pass instructions apply.
+
+## Skills
+
+Usa siempre /frontend-desing para diseñar interfaz de usuario.
