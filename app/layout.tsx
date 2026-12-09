@@ -13,6 +13,13 @@ const pixel = Press_Start_2P({
 const mono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
   subsets: ["latin"],
+  variable: "--font-jetbrains",
+});
+
+const courierPrime = Courier_Prime({
+  weight: ["400", "700"],
+  subsets: ["latin"],
+  variable: "--font-courier-prime",
 });
 
 export const metadata: Metadata = {
