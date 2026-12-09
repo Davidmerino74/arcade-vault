@@ -3,13 +3,13 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-export function AuthForm() {
+export function AuthForm({ initialTab = "in" }: { initialTab?: "in" | "up" }) {
   const router = useRouter();
-  const [tab, setTab] = useState<"in" | "up">("in");
+  const [tab, setTab] = useState<"in" | "up">(initialTab);
 
   const submit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    router.push("/");
+    router.push("/biblioteca");
   };
 
   return (
@@ -87,7 +87,7 @@ export function AuthForm() {
           type="button"
           className="btn ghost"
           style={{ width: "100%", marginTop: 10 }}
-          onClick={() => router.push("/")}
+          onClick={() => router.push("/biblioteca")}
         >
           JUGAR COMO INVITADO
         </button>
