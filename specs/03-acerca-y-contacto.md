@@ -1,6 +1,6 @@
 # SPEC 03 — Página Acerca de y contacto por correo
 
-> **Status:** Borrador
+> **Status:** Aprobado
 > **Depends on:** SPEC 01, SPEC 02
 > **Date:** 2026-12-10
 > **Objective:** Añadir la página `/acerca` idéntica a `references/templates/home-about/about.jsx`, con un formulario de contacto que envía el mensaje al equipo por correo mediante Resend.
@@ -21,7 +21,7 @@ SPEC 02 dejó fuera la página "Acerca de" y su enlace en el nav para no crear u
 - "ENVIAR OTRO MENSAJE" vuelve al formulario vacío.
 - Honeypot anti-spam.
 - Enlace "Acerca de" en el nav y en el drawer móvil, activo en `/acerca`.
-- Variables de entorno documentadas en `.env.example`.
+- Variables de entorno documentadas en `.env.template`.
 
 **Out of scope (para specs futuros):**
 
@@ -70,7 +70,7 @@ Validación servidor: los tres campos con `trim()` no vacíos; email con regex s
 
 Antes de empezar: leer en `node_modules/next/dist/docs/` lo relativo a Server Actions / `useActionState`, formularios y variables de entorno.
 
-1. **Dependencia y entorno.** `npm install resend`. Crear `.env.example` con las tres variables (sin valores reales) y añadir `!.env.example` a `.gitignore`, porque `.env*` lo ignoraría. `.env.local` ya existe: no sobrescribirlo. Verificar: `npm run build` compila.
+1. **Dependencia y entorno.** `npm install resend`. Crear `.env.template` con las tres variables (sin valores reales) y añadir `!.env.template` a `.gitignore`, porque `.env*` lo ignoraría. `.env.local` ya existe: no sobrescribirlo. Verificar: `npm run build` compila.
 2. **Tipos y validación.** Crear `lib/contact.ts` con tipos, `CONTACT_LIMITS` y una función pura `validateContact(input)` que devuelve mensaje de error o `null`.
 3. **Server Action.** Crear `app/acerca/actions.ts` (`"use server"`) con `sendContact(prev, formData): Promise<ContactState>`: honeypot → validación → comprueba `RESEND_API_KEY` y `CONTACT_TO_EMAIL` → `resend.emails.send(...)`. Errores de Resend o env ausente → `status: "error"` con mensaje genérico y log en servidor. Nunca expone la API key.
 4. **Iconos.** Crear `components/about/highlight-icon.tsx` con los 3 SVG (`HEART`, `BROWSER`, `PLANT`) portados de la plantilla.
@@ -93,7 +93,7 @@ Antes de empezar: leer en `node_modules/next/dist/docs/` lo relativo a Server Ac
 - [ ] "ENVIAR OTRO MENSAJE" muestra el formulario vacío.
 - [ ] El nav y el drawer muestran "Acerca de"; solo está resaltado en `/acerca`.
 - [ ] `RESEND_API_KEY` no aparece en el bundle del cliente (buscar el valor de la clave en `.next/static` no da coincidencias).
-- [ ] `.env.example` existe con las 3 variables y está versionado; `.env.local` sigue ignorado por git.
+- [ ] `.env.template` existe con las 3 variables y está versionado; `.env.local` sigue ignorado por git.
 
 ## Decisions
 
@@ -113,13 +113,13 @@ Antes de empezar: leer en `node_modules/next/dist/docs/` lo relativo a Server Ac
 
 ## Risks
 
-| Riesgo | Mitigación |
-| --- | --- |
-| Con `onboarding@resend.dev`, Resend solo entrega a la cuenta dueña de la API key | `CONTACT_TO_EMAIL` debe ser ese correo hasta verificar dominio; documentado en `.env.example`. |
-| Env ausentes en producción | La acción devuelve error controlado y lo registra en servidor; la página no rompe. |
-| Fuga de la API key al cliente | Solo se lee en `actions.ts` (`"use server"`); criterio de aceptación con `grep`. |
-| Inyección de cabeceras vía nombre en el asunto | Eliminar saltos de línea del nombre y limitar a 80 caracteres. |
-| `cacheComponents` y acción con lectura de env | Página estática; la env solo se lee dentro de la acción en tiempo de petición. |
+| Riesgo                                                                              | Mitigación                                                                                        |
+| ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Con `onboarding@resend.dev`, Resend solo entrega a la cuenta dueña de la API key | `CONTACT_TO_EMAIL` debe ser ese correo hasta verificar dominio; documentado en `.env.template`. |
+| Env ausentes en producción                                                         | La acción devuelve error controlado y lo registra en servidor; la página no rompe.               |
+| Fuga de la API key al cliente                                                       | Solo se lee en `actions.ts` (`"use server"`); criterio de aceptación con `grep`.            |
+| Inyección de cabeceras vía nombre en el asunto                                    | Eliminar saltos de línea del nombre y limitar a 80 caracteres.                                    |
+| `cacheComponents` y acción con lectura de env                                    | Página estática; la env solo se lee dentro de la acción en tiempo de petición.                 |
 
 ## What is **not** in this spec
 
@@ -131,4 +131,3 @@ Antes de empezar: leer en `node_modules/next/dist/docs/` lo relativo a Server Ac
 - Tests automatizados.
 
 Cada uno de esos puntos, si se aborda, va en su propio spec.
-
