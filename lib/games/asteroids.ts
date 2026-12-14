@@ -291,8 +291,18 @@ export function createAsteroids(
   const context = canvas.getContext("2d");
   if (!context) throw new Error("Canvas 2D no disponible");
   const ctx: CanvasRenderingContext2D = context;
-  canvas.width = W;
-  canvas.height = H;
+
+  // Lógica en 800×600; el bitmap sigue el tamaño en pantalla × devicePixelRatio.
+  function resize() {
+    const cssWidth = Math.min(canvas.clientWidth, (canvas.clientHeight * W) / H);
+    const width = Math.round(cssWidth * window.devicePixelRatio) || W;
+    const height = Math.round((width * H) / W);
+    if (canvas.width === width && canvas.height === height) return;
+    canvas.width = width; // borra el canvas y resetea el contexto
+    canvas.height = height;
+    ctx.setTransform(width / W, 0, 0, height / H, 0, 0);
+    draw();
+  }
   let keys: Keys = {};
   let justPressed: Keys = {};
   let ship = new Ship();
@@ -552,6 +562,10 @@ export function createAsteroids(
   initGame();
   emitStats();
   callbacks.onStatus(status);
+  const observer = new ResizeObserver(resize);
+  observer.observe(canvas);
+  window.addEventListener("resize", resize); // zoom o cambio de monitor
+  resize();
   frame = requestAnimationFrame(loop);
   return {
     pause,
@@ -568,6 +582,8 @@ export function createAsteroids(
     },
     destroy() {
       cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener("resize", resize);
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("blur", onBlur);
