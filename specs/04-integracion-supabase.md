@@ -14,7 +14,7 @@ Los próximos specs (puntuaciones, perfiles, progreso en juegos) necesitan Supab
 **In:**
 
 - Dependencias `@supabase/supabase-js` y `@supabase/ssr`; devDependency `supabase` (CLI).
-- `supabase init` → `supabase/config.toml` y `supabase/migrations/` (vacía) versionados.
+- `supabase init` → `supabase/config.jsonc` y `supabase/migrations/` (vacía) versionados.
 - Enlace al proyecto remoto (`supabase link --project-ref xmxsiikcqplpkwrcwqlm`), paso manual del desarrollador.
 - `lib/supabase/server.ts` (`createClient()` async con `cookies()` de `next/headers`) y `lib/supabase/client.ts` (`createClient()` para Client Components).
 - Tipos generados en `lib/supabase/database.types.ts`; ambos clientes tipados con `Database`.
@@ -75,7 +75,7 @@ Antes de empezar: leer en `node_modules/next/dist/docs/` lo relativo a Route Han
 
 - [ ] `npm run build` y `npm run lint` terminan sin errores.
 - [ ] `package.json` incluye `@supabase/supabase-js`, `@supabase/ssr` y devDependency `supabase`, más scripts `db:types` y `db:push`.
-- [ ] `supabase/config.toml` y `supabase/migrations/.gitkeep` están versionados; `supabase/.temp/` no aparece en `git status`.
+- [ ] `supabase/config.jsonc` y `supabase/migrations/.gitkeep` están versionados; `supabase/.temp/` no aparece en `git status`.
 - [ ] `npm run db:types` regenera `lib/supabase/database.types.ts` sin errores.
 - [ ] `lib/supabase/server.ts` y `lib/supabase/client.ts` exportan `createClient` tipado con `Database`.
 - [ ] Con `.env.local` válido, `GET /api/health` responde 200 `{"ok":true,"supabase":"up"}`.
