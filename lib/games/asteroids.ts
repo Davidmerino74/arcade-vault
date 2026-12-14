@@ -25,6 +25,9 @@ const POWERUP_TTL = 12;
 const TRIPLE_SPREAD = 0.18;
 const RESPAWN_DELAY = 2;
 const SAFE_DIST = 130;
+
+// Teclas que harían scroll o activarían un botón durante la partida.
+const GAME_KEYS = ["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
 const RADII = [0, 16, 30, 50]; // por tamaño 1, 2, 3
 const SPEEDS = [0, 85, 55, 32]; // velocidad base por tamaño
 const POINTS = [0, 100, 50, 20]; // puntos por tamaño
@@ -332,13 +335,49 @@ export function createAsteroids(
     justPressed[code] = false;
     return val;
   }
+  function pause() {
+    if (status !== "playing") return;
+    clearInput();
+    setStatus("paused");
+  }
+
+  function resume() {
+    if (status !== "paused") return;
+    clearInput();
+    lastTime = null;
+    setStatus("playing");
+  }
+
+  // En "paused" y "over" las teclas quedan libres (p. ej. escribir en el modal).
+  function capturesKey(code: string) {
+    return (
+      (status === "ready" || status === "playing") && GAME_KEYS.includes(code)
+    );
+  }
+
   function onKeyDown(e: KeyboardEvent) {
+    if (e.code === "KeyP" || e.code === "Escape") {
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (status === "playing") pause();
+      else resume();
+      return;
+    }
+    if (capturesKey(e.code)) {
+      e.preventDefault();
+      // Que Espacio no active el botón o enlace que tenga el foco.
+      const focused = document.activeElement;
+      if (focused instanceof HTMLElement) focused.blur();
+    }
     if (!keys[e.code]) justPressed[e.code] = true;
     keys[e.code] = true;
   }
+
   function onKeyUp(e: KeyboardEvent) {
+    // Firefox activa los botones en keyup.
+    if (capturesKey(e.code)) e.preventDefault();
     keys[e.code] = false;
   }
+
   function spawnAsteroids(count: number) {
     for (let i = 0; i < count; i++) {
       let x: number;
@@ -498,22 +537,14 @@ export function createAsteroids(
   }
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("keyup", onKeyUp);
+  window.addEventListener("blur", clearInput);
   initGame();
   emitStats();
   callbacks.onStatus(status);
   frame = requestAnimationFrame(loop);
   return {
-    pause() {
-      if (status !== "playing") return;
-      clearInput();
-      setStatus("paused");
-    },
-    resume() {
-      if (status !== "paused") return;
-      clearInput();
-      lastTime = null;
-      setStatus("playing");
-    },
+    pause,
+    resume,
     end() {
       setStatus("over");
     },
@@ -528,6 +559,7 @@ export function createAsteroids(
       cancelAnimationFrame(frame);
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
+      window.removeEventListener("blur", clearInput);
     },
   };
 }
