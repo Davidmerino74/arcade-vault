@@ -1,6 +1,6 @@
 # SPEC 04 — Integración base de Supabase
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** —
 > **Date:** 2026-12-14
 > **Objective:** Conectar la app Next.js al proyecto Supabase remoto con clientes server y browser tipados, CLI versionada y una ruta `/api/health` que verifica la conexión.
