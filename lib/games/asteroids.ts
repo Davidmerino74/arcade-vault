@@ -378,6 +378,16 @@ export function createAsteroids(
     keys[e.code] = false;
   }
 
+  // Pausa automática. No se reanuda sola.
+  function onBlur() {
+    clearInput(); // también en "ready", donde pause() no hace nada
+    pause();
+  }
+
+  function onVisibilityChange() {
+    if (document.hidden) onBlur();
+  }
+
   function spawnAsteroids(count: number) {
     for (let i = 0; i < count; i++) {
       let x: number;
@@ -537,7 +547,8 @@ export function createAsteroids(
   }
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("keyup", onKeyUp);
-  window.addEventListener("blur", clearInput);
+  window.addEventListener("blur", onBlur);
+  document.addEventListener("visibilitychange", onVisibilityChange);
   initGame();
   emitStats();
   callbacks.onStatus(status);
@@ -559,7 +570,8 @@ export function createAsteroids(
       cancelAnimationFrame(frame);
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
-      window.removeEventListener("blur", clearInput);
+      window.removeEventListener("blur", onBlur);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
     },
   };
 }
