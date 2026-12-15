@@ -1,0 +1,1 @@
+- [Sugerencias y huecos](project_sugerencias.md) — sugeridas 2026-12-15 (artilleria, duelo-paletas, luces-off); falta VERSUS y green
