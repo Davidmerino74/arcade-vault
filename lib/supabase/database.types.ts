@@ -11,14 +11,14 @@ export type Database = {
           Tables: {
             "games": {
                   Row: {
-                    "best": number,"cat": string,"color": string,"cover": string,"id": string,"long": string,"plays": string,"position": number,"short": string,"title": string
+                    "best": number,"cat": string,"color": string,"cover": string,"id": string,"long": string,"playable": boolean,"plays": string,"position": number,"short": string,"title": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "best"?: number,"cat": string,"color": string,"cover": string,"id": string,"long": string,"plays"?: string,"position": number,"short": string,"title": string
+                    "best"?: number,"cat": string,"color": string,"cover": string,"id": string,"long": string,"playable"?: boolean,"plays"?: string,"position": number,"short": string,"title": string
                   }
                   Update: {
-                    "best"?: number,"cat"?: string,"color"?: string,"cover"?: string,"id"?: string,"long"?: string,"plays"?: string,"position"?: number,"short"?: string,"title"?: string
+                    "best"?: number,"cat"?: string,"color"?: string,"cover"?: string,"id"?: string,"long"?: string,"playable"?: boolean,"plays"?: string,"position"?: number,"short"?: string,"title"?: string
                   }
                   Relationships: [
                     
