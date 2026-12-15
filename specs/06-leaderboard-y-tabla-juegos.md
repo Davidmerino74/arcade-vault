@@ -1,6 +1,6 @@
 # SPEC 06 — Tabla de juegos y leaderboard de Asteroides
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 02, SPEC 04, SPEC 05
 > **Date:** 2026-12-15
 > **Objective:** Crear en Supabase las tablas `games` y `scores`, leer el catálogo desde `games` y guardar y mostrar en el Salón de la Fama las puntuaciones reales (anónimas, nombre libre) de ASTEROIDES.
