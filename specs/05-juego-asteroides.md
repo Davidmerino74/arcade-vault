@@ -1,6 +1,6 @@
 # SPEC 05 — Juego Asteroides
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 01, SPEC 02
 > **Date:** 2026-12-14
 > **Objective:** Añadir al catálogo el juego nuevo ASTEROIDES (id `asteroides`), jugable en `/juegos/asteroides/jugar`, portando `references/started-games/02-asteroids/` a un módulo TypeScript integrado con el HUD y el modal de la plataforma.
@@ -113,7 +113,7 @@ Antes de empezar: leer en `node_modules/next/dist/docs/` lo relativo a Client Co
 - [ ] Un asteroide grande o mediano se parte en dos del tamaño inferior.
 - [ ] El power-up 3x aparece como máximo una vez por nivel; al recogerlo se disparan 3 balas durante 5 s y se ve el contador.
 - [ ] Al chocar, el HUD resta una vida; la nave reaparece a los 2 s parpadeando e invencible.
-- [ ] Al limpiar el campo, el HUD sube de nivel y aparecen `3 + nivel` asteroides.
+- [ ] Al limpiar el campo, el HUD sube de nivel y aparecen `3 + nivel` asteroides.ñ
 - [ ] Al perder la tercera vida o pulsar FIN se abre el modal con la puntuación igual a la del HUD.
 - [ ] En el modal se puede escribir el nombre (incluidos espacios); "GUARDAR PUNTUACIÓN" muestra `PUNTUACIÓN GUARDADA_` sin persistir nada.
 - [ ] "JUGAR DE NUEVO" empieza con 0 puntos, 3 vidas, nivel 1.

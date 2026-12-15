@@ -49,6 +49,13 @@ export function GamePlayer({ id, title }: { id: string; title: string }) {
     return () => clearInterval(t);
   }, [isAsteroids, simOver, simPaused]);
 
+  // "ready" = motor recién creado. Con cacheComponents el estado de React
+  // sobrevive al salir y volver, así que se descarta el guardado anterior.
+  const onEngineStatus = (next: AsteroidsStatus) => {
+    setStatus(next);
+    if (next === "ready") setSaved(false);
+  };
+
   const togglePause = () => {
     if (!isAsteroids) setSimPaused((p) => !p);
     else if (paused) gameRef.current?.resume();
@@ -121,7 +128,7 @@ export function GamePlayer({ id, title }: { id: string; title: string }) {
             <AsteroidsCanvas
               gameRef={gameRef}
               onStats={setStats}
-              onStatus={setStatus}
+              onStatus={onEngineStatus}
             />
           ) : (
             <div className="game-arena">

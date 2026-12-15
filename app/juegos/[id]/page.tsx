@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { GameCover } from "@/components/game-cover";
 import { GAMES, seededScores } from "@/lib/games";
@@ -7,9 +8,36 @@ export function generateStaticParams() {
   return GAMES.map((g) => ({ id: g.id }));
 }
 
-export default async function GameDetailPage({
+// `params` es dato de URL: se lee dentro de <Suspense> para que el resto de la
+// ruta sea un App Shell compartido entre todos los enlaces.
+export default function GameDetailPage({ params }: PageProps<"/juegos/[id]">) {
+  return (
+    <Suspense fallback={<GameDetailFallback />}>
+      <GameDetail params={params} />
+    </Suspense>
+  );
+}
+
+function GameDetailFallback() {
+  return (
+    <div className="av-detail">
+      <div>
+        <div className="detail-cover" />
+      </div>
+      <aside>
+        <div className="leaderboard">
+          <h3>MEJORES PUNTUACIONES</h3>
+        </div>
+      </aside>
+    </div>
+  );
+}
+
+async function GameDetail({
   params,
-}: PageProps<"/juegos/[id]">) {
+}: {
+  params: PageProps<"/juegos/[id]">["params"];
+}) {
   const { id } = await params;
   const game = GAMES.find((g) => g.id === id);
   if (!game) notFound();
