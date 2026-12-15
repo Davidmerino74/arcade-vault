@@ -540,6 +540,11 @@ a { color: inherit; text-decoration: none; }
   filter: drop-shadow(0 0 10px rgba(245,255,0,0.25));
 }
 
+.cover-arkanoid {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%230a0a18'/%3E%3Crect x='161' y='34' width='38' height='16' rx='2' fill='%239e9e9e'/%3E%3Crect x='201' y='34' width='38' height='16' rx='2' fill='%239e9e9e'/%3E%3Crect x='121' y='52' width='38' height='16' rx='2' fill='%234dd0e1'/%3E%3Crect x='161' y='52' width='38' height='16' rx='2' fill='%234dd0e1'/%3E%3Crect x='201' y='52' width='38' height='16' rx='2' fill='%234dd0e1'/%3E%3Crect x='241' y='52' width='38' height='16' rx='2' fill='%234dd0e1'/%3E%3Crect x='81' y='70' width='38' height='16' rx='2' fill='%23ff4fa3'/%3E%3Crect x='121' y='70' width='38' height='16' rx='2' fill='%23ff4fa3'/%3E%3Crect x='161' y='70' width='38' height='16' rx='2' fill='%23ff4fa3'/%3E%3Crect x='201' y='70' width='38' height='16' rx='2' fill='%23ff4fa3'/%3E%3Crect x='241' y='70' width='38' height='16' rx='2' fill='%23ff4fa3'/%3E%3Crect x='281' y='70' width='38' height='16' rx='2' fill='%23ff4fa3'/%3E%3Crect x='41' y='88' width='38' height='16' rx='2' fill='%23ffd54f'/%3E%3Crect x='81' y='88' width='38' height='16' rx='2' fill='%23ffd54f'/%3E%3Crect x='121' y='88' width='38' height='16' rx='2' fill='%23ffd54f'/%3E%3Crect x='241' y='88' width='38' height='16' rx='2' fill='%23ffd54f'/%3E%3Crect x='281' y='88' width='38' height='16' rx='2' fill='%23ffd54f'/%3E%3Crect x='321' y='88' width='38' height='16' rx='2' fill='%23ffd54f'/%3E%3Crect x='1' y='106' width='38' height='16' rx='2' fill='%23e040fb'/%3E%3Crect x='41' y='106' width='38' height='16' rx='2' fill='%23e040fb'/%3E%3Crect x='81' y='106' width='38' height='16' rx='2' fill='%23e040fb'/%3E%3Crect x='121' y='106' width='38' height='16' rx='2' fill='%23e040fb'/%3E%3Crect x='161' y='106' width='38' height='16' rx='2' fill='%23e040fb'/%3E%3Crect x='201' y='106' width='38' height='16' rx='2' fill='%23e040fb'/%3E%3Crect x='241' y='106' width='38' height='16' rx='2' fill='%23e040fb'/%3E%3Crect x='281' y='106' width='38' height='16' rx='2' fill='%23e040fb'/%3E%3Crect x='321' y='106' width='38' height='16' rx='2' fill='%23e040fb'/%3E%3Crect x='361' y='106' width='38' height='16' rx='2' fill='%23e040fb'/%3E%3Crect x='1' y='124' width='38' height='16' rx='2' fill='%2381c784'/%3E%3Crect x='41' y='124' width='38' height='16' rx='2' fill='%2381c784'/%3E%3Crect x='81' y='124' width='38' height='16' rx='2' fill='%2381c784'/%3E%3Crect x='121' y='124' width='38' height='16' rx='2' fill='%2381c784'/%3E%3Crect x='161' y='124' width='38' height='16' rx='2' fill='%2381c784'/%3E%3Crect x='201' y='124' width='38' height='16' rx='2' fill='%2381c784'/%3E%3Crect x='241' y='124' width='38' height='16' rx='2' fill='%2381c784'/%3E%3Crect x='281' y='124' width='38' height='16' rx='2' fill='%2381c784'/%3E%3Crect x='321' y='124' width='38' height='16' rx='2' fill='%2381c784'/%3E%3Crect x='361' y='124' width='38' height='16' rx='2' fill='%2381c784'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='200' cy='146' r='4' opacity='.25'/%3E%3Ccircle cx='196' cy='178' r='5' opacity='.4'/%3E%3Ccircle cx='190' cy='212' r='6' opacity='.6'/%3E%3Ccircle cx='186' cy='248' r='8'/%3E%3C/g%3E%3Crect x='130' y='270' width='110' height='12' rx='3' fill='%23e040fb'/%3E%3Crect x='130' y='270' width='110' height='4' rx='2' fill='%23fff' opacity='.35'/%3E%3C/svg%3E") center / contain no-repeat, #0a0a18;
+  filter: drop-shadow(0 0 10px rgba(224,64,251,0.3));
+}
+
 /* ===== detail screen ===== */
 .av-detail {
   display: grid;
@@ -696,15 +701,17 @@ a { color: inherit; text-decoration: none; }
   background: var(--green); box-shadow: 0 0 6px var(--green);
 }
 
-/* juegos con motor real (asteroides, tetris): canvas 4:3 dentro del CRT */
+/* juegos con motor real (asteroides, tetris, arkanoid): canvas 4:3 dentro del CRT */
 .asteroids-canvas,
-.tetris-canvas {
+.tetris-canvas,
+.arkanoid-canvas {
   position: absolute; inset: 0;
   width: 100%; height: 100%;
   object-fit: contain;
 }
 .asteroids-touch-notice,
-.tetris-touch-notice {
+.tetris-touch-notice,
+.arkanoid-touch-notice {
   position: absolute; inset: 0; z-index: 4;
   display: none; align-items: center; justify-content: center;
   padding: 16px; text-align: center;
@@ -714,7 +721,8 @@ a { color: inherit; text-decoration: none; }
 }
 @media (hover: none) and (pointer: coarse) {
   .asteroids-touch-notice,
-  .tetris-touch-notice { display: flex; }
+  .tetris-touch-notice,
+  .arkanoid-touch-notice { display: flex; }
 }
 
 /* fake in-screen game */

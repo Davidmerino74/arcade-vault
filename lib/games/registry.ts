@@ -3,7 +3,7 @@
 import type { ComponentType, RefObject } from "react";
 import { AsteroidsCanvas } from "@/components/games/asteroids-canvas";
 import { TetrisCanvas } from "@/components/games/tetris-canvas";
-
+import { ArkanoidCanvas } from "@/components/games/arkanoid-canvas";
 export type GameStats = {
   score: number;
   level: number;
@@ -28,7 +28,6 @@ export type GameEntry = {
   hud: { lives: boolean; lines: boolean }; // qué contadores muestra el HUD
   initial: GameStats;
 };
-
 export const GAME_REGISTRY: Record<string, GameEntry> = {
   asteroides: {
     Canvas: AsteroidsCanvas,
@@ -39,5 +38,10 @@ export const GAME_REGISTRY: Record<string, GameEntry> = {
     Canvas: TetrisCanvas,
     hud: { lives: false, lines: true },
     initial: { score: 0, lines: 0, level: 1 },
+  },
+  arkanoid: {
+    Canvas: ArkanoidCanvas,
+    hud: { lives: true, lines: false },
+    initial: { score: 0, lives: 3, level: 1 },
   },
 };
