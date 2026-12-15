@@ -199,7 +199,26 @@ export function createSnake(
     lastTime = null; // el siguiente frame arranca con dt = 0
     setStatus("playing");
   }
+  // En "paused" y "over" las teclas quedan libres (p. ej. escribir en el modal).
+  function capturesKey(code: string) {
+    return (
+      (status === "ready" || status === "playing") &&
+      (code === "Space" || code in DIRECTION_KEYS)
+    );
+  }
+
   function onKeyDown(e: KeyboardEvent) {
+    if (e.code === "KeyP" || e.code === "Escape") {
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (status === "playing") pause();
+      else resume();
+      return;
+    }
+    if (!capturesKey(e.code)) return;
+    // Sin scroll con flechas/Espacio, y Espacio no activa el botón con foco.
+    e.preventDefault();
+    const focused = document.activeElement;
+    if (focused instanceof HTMLElement) focused.blur();
     if (status === "ready") {
       if (e.code === "Space" && !e.repeat) {
         lastTime = null;
@@ -208,10 +227,24 @@ export function createSnake(
       }
       return;
     }
-    if (status !== "playing") return;
     const dir = DIRECTION_KEYS[e.code];
     if (dir) enqueueTurn(dir);
   }
+
+  function onKeyUp(e: KeyboardEvent) {
+    // Firefox activa los botones en keyup.
+    if (capturesKey(e.code)) e.preventDefault();
+  }
+
+  // Pausa automática. No se reanuda sola.
+  function onBlur() {
+    pause();
+  }
+
+  function onVisibilityChange() {
+    if (document.hidden) onBlur();
+  }
+
   function drawFruit() {
     const cx = fruit.x * CELL + CELL / 2;
     const cy = fruit.y * CELL + CELL / 2;
@@ -297,6 +330,9 @@ export function createSnake(
     frame = requestAnimationFrame(loop);
   }
   window.addEventListener("keydown", onKeyDown);
+  window.addEventListener("keyup", onKeyUp);
+  window.addEventListener("blur", onBlur);
+  document.addEventListener("visibilitychange", onVisibilityChange);
   initGame();
   emitStats();
   callbacks.onStatus(status);
@@ -325,6 +361,9 @@ export function createSnake(
       sheet.onerror = null;
       window.removeEventListener("resize", resize);
       window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+      window.removeEventListener("blur", onBlur);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
     },
   };
 }
