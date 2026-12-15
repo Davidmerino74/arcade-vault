@@ -44,6 +44,7 @@ export function GamePlayer({ id, title }: { id: string; title: string }) {
   const score = isReal ? stats.score : simScore;
   const lives = isReal ? (stats.lives ?? LIVES) : LIVES;
   const lines = stats.lines ?? 0;
+  const length = stats.length ?? 0;
   const level = isReal
     ? stats.level
     : 1 + Math.floor(simScore / POINTS_PER_LEVEL);
@@ -51,6 +52,7 @@ export function GamePlayer({ id, title }: { id: string; title: string }) {
   const over = isReal ? status === "over" : simOver;
   const showLives = entry ? entry.hud.lives : true;
   const showLines = entry ? entry.hud.lines : false;
+  const showLength = entry?.hud.length ?? false;
 
   useEffect(() => {
     if (isReal || simOver || simPaused) return;
@@ -142,6 +144,12 @@ export function GamePlayer({ id, title }: { id: string; title: string }) {
             <div className="hud-stat">
               <div className="l">Líneas</div>
               <div className="v">{lines.toLocaleString("es-ES")}</div>
+            </div>
+          )}
+          {showLength && (
+            <div className="hud-stat">
+              <div className="l">Longitud</div>
+              <div className="v">{length.toLocaleString("es-ES")}</div>
             </div>
           )}
           <div className="hud-stat level">

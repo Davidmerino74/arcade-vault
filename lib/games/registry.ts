@@ -4,11 +4,13 @@ import type { ComponentType, RefObject } from "react";
 import { AsteroidsCanvas } from "@/components/games/asteroids-canvas";
 import { TetrisCanvas } from "@/components/games/tetris-canvas";
 import { ArkanoidCanvas } from "@/components/games/arkanoid-canvas";
+import { SnakeCanvas } from "@/components/games/snake-canvas";
 export type GameStats = {
   score: number;
   level: number;
   lives?: number;
   lines?: number;
+  length?: number;
 };
 export type GameStatus = "ready" | "playing" | "paused" | "over";
 export type GameHandle = {
@@ -25,7 +27,7 @@ export type GameCanvasProps = {
 };
 export type GameEntry = {
   Canvas: ComponentType<GameCanvasProps>;
-  hud: { lives: boolean; lines: boolean }; // qué contadores muestra el HUD
+  hud: { lives: boolean; lines: boolean; length?: boolean }; // qué contadores muestra el HUD
   initial: GameStats;
 };
 export const GAME_REGISTRY: Record<string, GameEntry> = {
@@ -43,5 +45,10 @@ export const GAME_REGISTRY: Record<string, GameEntry> = {
     Canvas: ArkanoidCanvas,
     hud: { lives: true, lines: false },
     initial: { score: 0, lives: 3, level: 1 },
+  },
+  snake: {
+    Canvas: SnakeCanvas,
+    hud: { lives: false, lines: false, length: true },
+    initial: { score: 0, level: 1, length: 3 },
   },
 };
