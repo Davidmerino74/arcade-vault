@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { AsteroidsCanvas } from "@/components/games/asteroids-canvas";
 import { submitScore } from "@/app/juegos/[id]/jugar/actions";
-import type {
-  AsteroidsGame,
-  AsteroidsStats,
-  AsteroidsStatus,
-} from "@/lib/games/asteroids";
+import {
+  GAME_REGISTRY,
+  type GameHandle,
+  type GameStats,
+  type GameStatus,
+} from "@/lib/games/registry";
 
 const LIVES = 3;
 const POINTS_PER_LEVEL = 2500;
@@ -20,47 +20,50 @@ const SAVE_ERRORS = {
 } as const;
 
 export function GamePlayer({ id, title }: { id: string; title: string }) {
-  const isAsteroids = id === "asteroides";
+  // Juego con motor real si está en el registro; si no, arena simulada.
+  const entry = GAME_REGISTRY[id];
+  const isReal = entry !== undefined;
 
   // Arena simulada (resto de juegos)
   const [simScore, setSimScore] = useState(0);
   const [simPaused, setSimPaused] = useState(false);
   const [simOver, setSimOver] = useState(false);
 
-  // Motor real (asteroides)
-  const gameRef = useRef<AsteroidsGame | null>(null);
-  const [stats, setStats] = useState<AsteroidsStats>({
-    score: 0,
-    lives: LIVES,
-    level: 1,
-  });
-  const [status, setStatus] = useState<AsteroidsStatus>("ready");
+  // Motor real
+  const gameRef = useRef<GameHandle | null>(null);
+  const [stats, setStats] = useState<GameStats>(
+    entry?.initial ?? { score: 0, level: 1 },
+  );
+  const [status, setStatus] = useState<GameStatus>("ready");
 
   const [name, setName] = useState("INVITADO");
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
-  const score = isAsteroids ? stats.score : simScore;
-  const lives = isAsteroids ? stats.lives : LIVES;
-  const level = isAsteroids
+  const score = isReal ? stats.score : simScore;
+  const lives = isReal ? (stats.lives ?? LIVES) : LIVES;
+  const lines = stats.lines ?? 0;
+  const level = isReal
     ? stats.level
     : 1 + Math.floor(simScore / POINTS_PER_LEVEL);
-  const paused = isAsteroids ? status === "paused" : simPaused;
-  const over = isAsteroids ? status === "over" : simOver;
+  const paused = isReal ? status === "paused" : simPaused;
+  const over = isReal ? status === "over" : simOver;
+  const showLives = entry ? entry.hud.lives : true;
+  const showLines = entry ? entry.hud.lines : false;
 
   useEffect(() => {
-    if (isAsteroids || simOver || simPaused) return;
+    if (isReal || simOver || simPaused) return;
     const t = setInterval(
       () => setSimScore((s) => s + Math.floor(10 + Math.random() * 90)),
       220,
     );
     return () => clearInterval(t);
-  }, [isAsteroids, simOver, simPaused]);
+  }, [isReal, simOver, simPaused]);
 
   // "ready" = motor recién creado. Con cacheComponents el estado de React
   // sobrevive al salir y volver, así que se descarta el guardado anterior.
-  const onEngineStatus = (next: AsteroidsStatus) => {
+  const onEngineStatus = (next: GameStatus) => {
     setStatus(next);
     if (next === "ready") {
       setSaved(false);
@@ -69,19 +72,19 @@ export function GamePlayer({ id, title }: { id: string; title: string }) {
   };
 
   const togglePause = () => {
-    if (!isAsteroids) setSimPaused((p) => !p);
+    if (!isReal) setSimPaused((p) => !p);
     else if (paused) gameRef.current?.resume();
     else gameRef.current?.pause();
   };
 
   const finish = () => {
-    if (isAsteroids) gameRef.current?.end();
+    if (isReal) gameRef.current?.end();
     else setSimOver(true);
   };
 
   const save = async () => {
     if (saving || saved) return;
-    if (!isAsteroids) {
+    if (!isReal) {
       setSaved(true);
       return;
     }
@@ -106,7 +109,7 @@ export function GamePlayer({ id, title }: { id: string; title: string }) {
   const restart = () => {
     setSaved(false);
     setSaveError(null);
-    if (isAsteroids) {
+    if (isReal) {
       gameRef.current?.restart();
       return;
     }
@@ -129,10 +132,18 @@ export function GamePlayer({ id, title }: { id: string; title: string }) {
             <div className="l">Puntuación</div>
             <div className="v">{score.toLocaleString("es-ES")}</div>
           </div>
-          <div className="hud-stat lives">
-            <div className="l">Vidas</div>
-            <div className="v">{"♥ ".repeat(lives).trim()}</div>
-          </div>
+          {showLives && (
+            <div className="hud-stat lives">
+              <div className="l">Vidas</div>
+              <div className="v">{"♥ ".repeat(lives).trim()}</div>
+            </div>
+          )}
+          {showLines && (
+            <div className="hud-stat">
+              <div className="l">Líneas</div>
+              <div className="v">{lines.toLocaleString("es-ES")}</div>
+            </div>
+          )}
           <div className="hud-stat level">
             <div className="l">Nivel</div>
             <div className="v">{String(level).padStart(2, "0")}</div>
@@ -161,8 +172,8 @@ export function GamePlayer({ id, title }: { id: string; title: string }) {
 
       <div className="crt">
         <div className="crt-screen">
-          {isAsteroids ? (
-            <AsteroidsCanvas
+          {entry ? (
+            <entry.Canvas
               gameRef={gameRef}
               onStats={setStats}
               onStatus={onEngineStatus}
@@ -221,7 +232,7 @@ export function GamePlayer({ id, title }: { id: string; title: string }) {
                     setName(
                       e.target.value
                         .toUpperCase()
-                        .slice(0, isAsteroids ? 12 : 10),
+                        .slice(0, isReal ? 12 : 10),
                     );
                     setSaveError(null);
                   }}

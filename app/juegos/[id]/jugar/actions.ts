@@ -15,7 +15,7 @@ export async function submitScore(input: {
     typeof input?.name === "string" ? input.name.trim().toUpperCase() : "";
   const score = input?.score;
   if (
-    gameId !== "asteroides" ||
+    typeof gameId !== "string" ||
     !NAME_RE.test(name) ||
     typeof score !== "number" ||
     !Number.isInteger(score) ||
@@ -25,7 +25,17 @@ export async function submitScore(input: {
     return { ok: false, error: "invalid" };
   }
   try {
-    const { error } = await createPublicClient()
+    const supabase = createPublicClient();
+    // `playable` en BD es la única fuente de verdad de qué juegos aceptan scores.
+    const { data: game, error: gameError } = await supabase
+      .from("games")
+      .select("id")
+      .eq("id", gameId)
+      .eq("playable", true)
+      .maybeSingle();
+    if (gameError) return { ok: false, error: "failed" };
+    if (!game) return { ok: false, error: "invalid" };
+    const { error } = await supabase
       .from("scores")
       .insert({ game_id: gameId, player_name: name, score });
     if (error) return { ok: false, error: "failed" };

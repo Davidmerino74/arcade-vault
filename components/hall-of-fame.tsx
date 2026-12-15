@@ -5,15 +5,13 @@ import { useMemo, useState, type ReactNode } from "react";
 import { HallBoard } from "@/components/hall-board";
 import { seededScores, type Game } from "@/lib/games";
 
-// Juego con puntuaciones reales: su tabla llega ya resuelta desde el servidor.
-const REAL_GAME_ID = "asteroides";
-
 export function HallOfFame({
   games,
-  realBoard,
+  realBoards,
 }: {
   games: Game[];
-  realBoard: ReactNode;
+  // Tablas reales ya resueltas desde el servidor, por id de juego `playable`.
+  realBoards: Record<string, ReactNode>;
 }) {
   const [tab, setTab] = useState(games[0].id);
   const rows = useMemo(() => seededScores(tab.length * 23 + 7, 12), [tab]);
@@ -40,11 +38,7 @@ export function HallOfFame({
         ))}
       </div>
 
-      {tab === REAL_GAME_ID ? (
-        realBoard
-      ) : (
-        <HallBoard rows={rows} boardKey={tab} />
-      )}
+      {realBoards[tab] ?? <HallBoard rows={rows} boardKey={tab} />}
 
       <div style={{ textAlign: "center", marginTop: 32 }}>
         <Link href="/biblioteca" className="btn lg">
