@@ -1,6 +1,6 @@
 # SPEC 08 — Juego Arkanoid
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 05, SPEC 06, SPEC 07
 > **Date:** 2026-12-15
 > **Objective:** Añadir al catálogo el juego ARKANOID (id `arkanoid`), jugable en `/juegos/arkanoid/jugar`, portando `references/started-games/04-arkanoid/` a un módulo TypeScript con HUD, modal y leaderboard real en el Salón.
