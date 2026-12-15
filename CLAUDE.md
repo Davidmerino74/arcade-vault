@@ -6,18 +6,46 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Arcade Vault: online platform to play games and compete for highest score. Early stage — currently only the Create Next App scaffold.
+Arcade Vault: plataforma online para jugar y competir por la puntuación más alta. UI y textos en español.
 
-Workflow is Spec Driven Design via `/spec` and `/spec-impl` skills (from `npx skills@latest add Klerith/fernando-skills`). Follow those skills' conventions when adding features.
+Implementado (specs en `specs/`): 01 portal visual retro, 02 home, 03 acerca + contacto, 04 integración Supabase, 05 asteroides, 06 leaderboard + tabla `games`, 07 tetris, 08 arkanoid, 09 snake.
+
+## Comandos
+
+- `npm run dev` / `build` / `start` / `lint` / `format` (Prettier)
+- `npm run db:types` — regenera `lib/supabase/database.types.ts` (proyecto linkeado)
+- `npm run db:push` — aplica `supabase/migrations/`
 
 ## Stack & config notes
 
 - Next.js 16.5.1 App Router (`app/`), React 19.3, TypeScript strict, path alias `@/*` → repo root.
-- Next 16 APIs differ from training data: check `node_modules/next/dist/docs/` before writing code (e.g. global `LayoutProps<"/">` / `PageProps` types used instead of hand-written props).
-- `next.config.ts` enables `cacheComponents` and `partialPrefetching` — affects data fetching/caching semantics (dynamic data needs `<Suspense>` / `"use cache"`); read the docs for these before writing data-loading code.
-- Tailwind CSS v4, wired via `@tailwindcss/turbopack` loader in `next.config.ts` (no `tailwind.config`, no PostCSS config). Theme tokens defined with `@theme inline` in `app/globals.css`.
-- `experimental.agentFeedback` is on: AGENTS.md feedback-pass instructions apply.
+- Next 16 APIs differ from training data: check `node_modules/next/dist/docs/` before writing code (e.g. global `LayoutProps<"/">` / `PageProps<"/ruta">` types instead of hand-written props).
+- `next.config.ts` enables `cacheComponents` and `partialPrefetching` — dynamic data needs `<Suspense>` / `"use cache"`; read the docs before writing data-loading code.
+- Tailwind CSS v4 via `@tailwindcss/turbopack` loader in `next.config.ts` (no `tailwind.config`, no PostCSS config). Tokens con `@theme inline` en `app/globals.css`.
+- Supabase (`@supabase/ssr`, `@supabase/supabase-js`), Resend (email de contacto), ESLint 10 + Prettier.
+- `experimental.agentFeedback` on: AGENTS.md feedback-pass instructions apply.
+- Env: copiar `.env.template` → `.env.local` (`RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `NEXT_PUBLIC_SUPABASE_*`). Solo servidor: Resend; nunca secret key en `NEXT_PUBLIC_*`.
 
-## Skills
+## Arquitectura
 
-Usa siempre /frontend-desing para diseñar interfaz de usuario.
+- Rutas: `/`, `/biblioteca`, `/juegos/[id]`, `/juegos/[id]/jugar`, `/salon` (leaderboards), `/acerca`, `/auth`, `/api/health` (ping Supabase)
+- juegos están reflejados en el fichero references/implemented-games.md para cuando lo necesites consultar.
+- Clientes Supabase (`lib/supabase/`): `server.ts` (cookies, uno por request), `client.ts` (browser), `public.ts` (sin sesión; para funciones `"use cache"`).
+- Datos (`lib/data/games.ts`, `scores.ts`): `"use cache"` + `cacheTag("scores:<gameId>")`. `submitScore` (`app/juegos/[id]/jugar/actions.ts`) invalida con `revalidateTag(tag, { expire: 0 })`.
+- Juegos: motor puro en `lib/games/<juego>.ts`, canvas en `components/games/<juego>-canvas.tsx`, registro en `lib/games/registry.ts` (`GAME_REGISTRY`; contrato `GameHandle`, `GameStats`, `GameCanvasProps`; flags `hud` por juego). `games.playable` (BD) = acepta scores; registry = tiene motor. Ambos deben coincidir.
+- Migraciones `supabase/migrations/`: una por juego nuevo (fila en `games`, política de scores).
+- Contacto: `app/acerca/actions.ts` + `lib/contact.ts` (Resend).
+- `references/` (`started-games/`, `templates/`, `source-assets/`): material de partida/diseño, solo lectura; el hook lo ignora.
+
+## Skills y workflow
+
+Spec Driven Design (skills de `Klerith/fernando-skills`, ver `skills-lock.json`):
+
+- `/spec` → crea `specs/NN-slug.md`. `/spec-impl` → implementa por pasos. Config en `specs/.spec-config.yml` (`AutoCreateBranch: true`, `AutoCommitSteps: false`).
+- `/add-game <carpeta de references/started-games o descripción>` → genera la spec de un juego nuevo (motor + HUD + leaderboard, patrón SPEC 05/06; ver `.claude/skills/add-game/patron.md`). Después implementar con `/spec-impl`.
+- Usa siempre `/frontend-design` para diseñar interfaz de usuario.
+
+## Tooling Claude
+
+- Hook `PostToolUse` (`Write|Edit`) → `.claude/hooks/format-lint.mjs`: Prettier, quita líneas en blanco, ESLint. Ignora `node_modules`, `.next`, `references`, `.git`.
+- MCP `supabase` en `.mcp.json` (migraciones, SQL, tipos, advisors).
