@@ -1,6 +1,6 @@
 # SPEC 09 — Juego Snake
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 05, SPEC 06, SPEC 07, SPEC 08
 > **Date:** 2026-12-15
 > **Objective:** Añadir al catálogo el juego SNAKE (id `snake`), jugable en `/juegos/snake/jugar`, creado desde cero con las frutas de `references/source-assets/snake-assets/`, con HUD, modal y leaderboard real en el Salón.
