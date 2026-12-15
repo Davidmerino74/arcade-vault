@@ -9,7 +9,41 @@ export type Database = {
   }
   "public": {
           Tables: {
-            [_ in never]: never
+            "games": {
+                  Row: {
+                    "best": number,"cat": string,"color": string,"cover": string,"id": string,"long": string,"plays": string,"position": number,"short": string,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "best"?: number,"cat": string,"color": string,"cover": string,"id": string,"long": string,"plays"?: string,"position": number,"short": string,"title": string
+                  }
+                  Update: {
+                    "best"?: number,"cat"?: string,"color"?: string,"cover"?: string,"id"?: string,"long"?: string,"plays"?: string,"position"?: number,"short"?: string,"title"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"scores": {
+                  Row: {
+                    "created_at": string,"game_id": string,"id": string,"player_name": string,"score": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"game_id": string,"id"?: string,"player_name": string,"score": number
+                  }
+                  Update: {
+                    "created_at"?: string,"game_id"?: string,"id"?: string,"player_name"?: string,"score"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "scores_game_id_fkey"
+      columns: ["game_id"]
+isOneToOne: false
+      referencedRelation: "games"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
           }
           Views: {
             [_ in never]: never

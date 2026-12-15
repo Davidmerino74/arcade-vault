@@ -1,10 +1,16 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { GamePlayer } from "@/components/game-player";
-import { GAMES } from "@/lib/games";
+import { getGame, getGames } from "@/lib/data/games";
 
-export function generateStaticParams() {
-  return GAMES.map((g) => ({ id: g.id }));
+export async function generateStaticParams() {
+  try {
+    const games = await getGames();
+    return games.map((g) => ({ id: g.id }));
+  } catch {
+    // Sin acceso a la BD en build: sin rutas pregeneradas, se renderiza bajo demanda.
+    return [];
+  }
 }
 
 // `params` es dato de URL: se lee dentro de <Suspense> para que el resto de la
@@ -36,7 +42,7 @@ async function Player({
   params: PageProps<"/juegos/[id]/jugar">["params"];
 }) {
   const { id } = await params;
-  const game = GAMES.find((g) => g.id === id);
+  const game = await getGame(id);
   if (!game) notFound();
 
   return <GamePlayer id={game.id} title={game.title} />;

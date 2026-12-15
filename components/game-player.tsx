@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AsteroidsCanvas } from "@/components/games/asteroids-canvas";
+import { submitScore } from "@/app/juegos/[id]/jugar/actions";
 import type {
   AsteroidsGame,
   AsteroidsStats,
@@ -11,6 +12,12 @@ import type {
 
 const LIVES = 3;
 const POINTS_PER_LEVEL = 2500;
+const NAME_RE = /^[A-Z0-9_ ]{1,12}$/;
+
+const SAVE_ERRORS = {
+  invalid: "NOMBRE NO VÁLIDO: 1-12 CARACTERES (A-Z, 0-9, _ Y ESPACIO)",
+  failed: "NO SE PUDO GUARDAR. INTÉNTALO DE NUEVO",
+} as const;
 
 export function GamePlayer({ id, title }: { id: string; title: string }) {
   const isAsteroids = id === "asteroides";
@@ -31,6 +38,8 @@ export function GamePlayer({ id, title }: { id: string; title: string }) {
 
   const [name, setName] = useState("INVITADO");
   const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const score = isAsteroids ? stats.score : simScore;
   const lives = isAsteroids ? stats.lives : LIVES;
@@ -53,7 +62,10 @@ export function GamePlayer({ id, title }: { id: string; title: string }) {
   // sobrevive al salir y volver, así que se descarta el guardado anterior.
   const onEngineStatus = (next: AsteroidsStatus) => {
     setStatus(next);
-    if (next === "ready") setSaved(false);
+    if (next === "ready") {
+      setSaved(false);
+      setSaveError(null);
+    }
   };
 
   const togglePause = () => {
@@ -67,8 +79,33 @@ export function GamePlayer({ id, title }: { id: string; title: string }) {
     else setSimOver(true);
   };
 
+  const save = async () => {
+    if (saving || saved) return;
+    if (!isAsteroids) {
+      setSaved(true);
+      return;
+    }
+    const clean = name.trim().toUpperCase();
+    if (!NAME_RE.test(clean)) {
+      setSaveError(SAVE_ERRORS.invalid);
+      return;
+    }
+    setSaving(true);
+    setSaveError(null);
+    try {
+      const res = await submitScore({ gameId: id, name: clean, score });
+      if (res.ok) setSaved(true);
+      else setSaveError(SAVE_ERRORS[res.error]);
+    } catch {
+      setSaveError(SAVE_ERRORS.failed);
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const restart = () => {
     setSaved(false);
+    setSaveError(null);
     if (isAsteroids) {
       gameRef.current?.restart();
       return;
@@ -180,21 +217,36 @@ export function GamePlayer({ id, title }: { id: string; title: string }) {
               <div className="input-row">
                 <input
                   value={name}
-                  onChange={(e) =>
-                    setName(e.target.value.toUpperCase().slice(0, 10))
-                  }
+                  onChange={(e) => {
+                    setName(
+                      e.target.value
+                        .toUpperCase()
+                        .slice(0, isAsteroids ? 12 : 10),
+                    );
+                    setSaveError(null);
+                  }}
                   placeholder="TUS INICIALES"
                 />
                 <button
                   type="button"
                   className="btn yellow"
-                  onClick={() => setSaved(true)}
+                  onClick={save}
+                  disabled={saving}
                 >
-                  GUARDAR PUNTUACIÓN
+                  {saving ? "GUARDANDO…" : "GUARDAR PUNTUACIÓN"}
                 </button>
               </div>
             ) : (
               <div className="toast-saved">▸ PUNTUACIÓN GUARDADA_</div>
+            )}
+            {saveError && !saved && (
+              <div
+                role="alert"
+                className="pixel"
+                style={{ color: "#ff3b3b", fontSize: 10, marginTop: 10 }}
+              >
+                ▸ {saveError}
+              </div>
             )}
             <div className="actions">
               <button type="button" className="btn" onClick={restart}>
