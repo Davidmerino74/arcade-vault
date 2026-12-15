@@ -2,6 +2,7 @@
 // qué juegos aceptan scores; este registro decide cuáles tienen motor.
 import type { ComponentType, RefObject } from "react";
 import { AsteroidsCanvas } from "@/components/games/asteroids-canvas";
+import { TetrisCanvas } from "@/components/games/tetris-canvas";
 
 export type GameStats = {
   score: number;
@@ -33,5 +34,10 @@ export const GAME_REGISTRY: Record<string, GameEntry> = {
     Canvas: AsteroidsCanvas,
     hud: { lives: true, lines: false },
     initial: { score: 0, lives: 3, level: 1 },
+  },
+  tetris: {
+    Canvas: TetrisCanvas,
+    hud: { lives: false, lines: true },
+    initial: { score: 0, lines: 0, level: 1 },
   },
 };

@@ -78,11 +78,11 @@ const PIECES: Shape[] = [
     [7, 7, 7],
     [0, 0, 0],
   ], // L
-  // [
-  //   [8, 8, 8],
-  //   [8, 0, 8],
-  //   [8, 8, 8],
-  // ], // N (tuerca) es la ficha 8, pero no se usa en la partida normal. Solo para pruebas de rotación y colisión.
+  [
+    [8, 8, 8],
+    [8, 0, 8],
+    [8, 8, 8],
+  ], // N (tuerca)
 ];
 const LINE_SCORES = [0, 100, 300, 500, 800];
 const KICKS = [0, -1, 1, -2, 2];
