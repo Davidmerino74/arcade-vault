@@ -14,6 +14,7 @@ function toGame(row: GameRow): Game {
     color: row.color as AccentColor,
     best: row.best,
     plays: row.plays,
+    playable: row.playable,
   };
 }
 /** Catálogo completo, en el orden de `position`. */

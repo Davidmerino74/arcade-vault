@@ -11,6 +11,7 @@ export type Game = {
   color: AccentColor;
   best: number;
   plays: string;
+  playable: boolean; // acepta puntuaciones reales (games.playable)
 };
 
 export type ScoreRow = {
