@@ -109,6 +109,17 @@ export const GAMES: Game[] = [
     best: 24,
     plays: "4.2K",
   },
+  {
+    id: "asteroides",
+    title: "ASTEROIDES",
+    short: "Sobrevive al campo de asteroides.",
+    long: "Pilota tu nave en un espacio sin bordes. Dispara para partir los asteroides en fragmentos cada vez más pequeños y atrapa el disparo triple cuando aparezca.",
+    cat: "SHOOTER",
+    cover: "cover-asteroides",
+    color: "cyan",
+    best: 0,
+    plays: "0",
+  },
 ];
 
 export const CATS: ["TODOS", ...Category[]] = [

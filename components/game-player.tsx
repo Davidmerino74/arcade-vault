@@ -1,34 +1,81 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { AsteroidsCanvas } from "@/components/games/asteroids-canvas";
+import type {
+  AsteroidsGame,
+  AsteroidsStats,
+  AsteroidsStatus,
+} from "@/lib/games/asteroids";
 
 const LIVES = 3;
 const POINTS_PER_LEVEL = 2500;
 
 export function GamePlayer({ id, title }: { id: string; title: string }) {
-  const [score, setScore] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [over, setOver] = useState(false);
+  const isAsteroids = id === "asteroides";
+
+  // Arena simulada (resto de juegos)
+  const [simScore, setSimScore] = useState(0);
+  const [simPaused, setSimPaused] = useState(false);
+  const [simOver, setSimOver] = useState(false);
+
+  // Motor real (asteroides)
+  const gameRef = useRef<AsteroidsGame | null>(null);
+  const [stats, setStats] = useState<AsteroidsStats>({
+    score: 0,
+    lives: LIVES,
+    level: 1,
+  });
+  const [status, setStatus] = useState<AsteroidsStatus>("ready");
+
   const [name, setName] = useState("INVITADO");
   const [saved, setSaved] = useState(false);
 
-  const level = 1 + Math.floor(score / POINTS_PER_LEVEL);
+  const score = isAsteroids ? stats.score : simScore;
+  const lives = isAsteroids ? stats.lives : LIVES;
+  const level = isAsteroids
+    ? stats.level
+    : 1 + Math.floor(simScore / POINTS_PER_LEVEL);
+  const paused = isAsteroids ? status === "paused" : simPaused;
+  const over = isAsteroids ? status === "over" : simOver;
 
   useEffect(() => {
-    if (over || paused) return;
+    if (isAsteroids || simOver || simPaused) return;
     const t = setInterval(
-      () => setScore((s) => s + Math.floor(10 + Math.random() * 90)),
+      () => setSimScore((s) => s + Math.floor(10 + Math.random() * 90)),
       220,
     );
     return () => clearInterval(t);
-  }, [over, paused]);
+  }, [isAsteroids, simOver, simPaused]);
+
+  // "ready" = motor recién creado. Con cacheComponents el estado de React
+  // sobrevive al salir y volver, así que se descarta el guardado anterior.
+  const onEngineStatus = (next: AsteroidsStatus) => {
+    setStatus(next);
+    if (next === "ready") setSaved(false);
+  };
+
+  const togglePause = () => {
+    if (!isAsteroids) setSimPaused((p) => !p);
+    else if (paused) gameRef.current?.resume();
+    else gameRef.current?.pause();
+  };
+
+  const finish = () => {
+    if (isAsteroids) gameRef.current?.end();
+    else setSimOver(true);
+  };
 
   const restart = () => {
-    setScore(0);
-    setPaused(false);
-    setOver(false);
     setSaved(false);
+    if (isAsteroids) {
+      gameRef.current?.restart();
+      return;
+    }
+    setSimScore(0);
+    setSimPaused(false);
+    setSimOver(false);
   };
 
   return (
@@ -47,7 +94,7 @@ export function GamePlayer({ id, title }: { id: string; title: string }) {
           </div>
           <div className="hud-stat lives">
             <div className="l">Vidas</div>
-            <div className="v">{"♥ ".repeat(LIVES).trim()}</div>
+            <div className="v">{"♥ ".repeat(lives).trim()}</div>
           </div>
           <div className="hud-stat level">
             <div className="l">Nivel</div>
@@ -58,14 +105,14 @@ export function GamePlayer({ id, title }: { id: string; title: string }) {
           <button
             type="button"
             className="btn yellow"
-            onClick={() => setPaused((p) => !p)}
+            onClick={togglePause}
           >
             {paused ? "REANUDAR" : "PAUSA"}
           </button>
           <button
             type="button"
             className="btn magenta"
-            onClick={() => setOver(true)}
+            onClick={finish}
           >
             FIN
           </button>
@@ -77,13 +124,21 @@ export function GamePlayer({ id, title }: { id: string; title: string }) {
 
       <div className="crt">
         <div className="crt-screen">
-          <div className="game-arena">
-            <div className="grid-floor"></div>
-            <div className="enemy e1"></div>
-            <div className="enemy e2"></div>
-            <div className="enemy e3"></div>
-            <div className="player-ship"></div>
-          </div>
+          {isAsteroids ? (
+            <AsteroidsCanvas
+              gameRef={gameRef}
+              onStats={setStats}
+              onStatus={onEngineStatus}
+            />
+          ) : (
+            <div className="game-arena">
+              <div className="grid-floor"></div>
+              <div className="enemy e1"></div>
+              <div className="enemy e2"></div>
+              <div className="enemy e3"></div>
+              <div className="player-ship"></div>
+            </div>
+          )}
           {paused && (
             <div
               className="crt-content"
