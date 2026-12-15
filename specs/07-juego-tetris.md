@@ -1,6 +1,6 @@
 # SPEC 07 — Juego Tetris
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 01, SPEC 02, SPEC 05, SPEC 06
 > **Date:** 2026-12-15
 > **Objective:** Añadir al catálogo el juego nuevo TETRIS (id `tetris`), jugable en `/juegos/tetris/jugar`, portando `references/started-games/03-tetris/` a un módulo TypeScript con HUD, modal y leaderboard real en el Salón, y generalizar los hardcodes de `asteroides` para que cualquier juego con motor real reutilice el mismo flujo.
