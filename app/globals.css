@@ -701,15 +701,17 @@ a { color: inherit; text-decoration: none; }
   background: var(--green); box-shadow: 0 0 6px var(--green);
 }
 
-/* juegos con motor real (asteroides, tetris): canvas 4:3 dentro del CRT */
+/* juegos con motor real (asteroides, tetris, arkanoid): canvas 4:3 dentro del CRT */
 .asteroids-canvas,
-.tetris-canvas {
+.tetris-canvas,
+.arkanoid-canvas {
   position: absolute; inset: 0;
   width: 100%; height: 100%;
   object-fit: contain;
 }
 .asteroids-touch-notice,
-.tetris-touch-notice {
+.tetris-touch-notice,
+.arkanoid-touch-notice {
   position: absolute; inset: 0; z-index: 4;
   display: none; align-items: center; justify-content: center;
   padding: 16px; text-align: center;
@@ -719,7 +721,8 @@ a { color: inherit; text-decoration: none; }
 }
 @media (hover: none) and (pointer: coarse) {
   .asteroids-touch-notice,
-  .tetris-touch-notice { display: flex; }
+  .tetris-touch-notice,
+  .arkanoid-touch-notice { display: flex; }
 }
 
 /* fake in-screen game */
