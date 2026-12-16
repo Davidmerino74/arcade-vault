@@ -1,22 +1,30 @@
 "use client";
-import { useCallback, useEffect, useRef, type RefObject } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  type MouseEvent,
+  type PointerEvent,
+  type RefObject,
+} from "react";
 import type { GameHandle, GameStatus, TouchButton } from "@/lib/games/registry";
 const REPEAT_DELAY_MS = 170;
 const REPEAT_EVERY_MS = 50;
 // Flechas dibujadas: la fuente pixel no las trae y en móvil salen como emoji.
-const ARROW_TURN: Partial<Record<TouchButton["code"], string>> = {
-  ArrowUp: "0deg",
-  ArrowRight: "90deg",
-  ArrowDown: "180deg",
-  ArrowLeft: "270deg",
-};
+const DPAD = [
+  { code: "ArrowUp", dir: "up", path: "M12 4 20 16H4Z" },
+  { code: "ArrowRight", dir: "right", path: "M8 4l12 8-12 8Z" },
+  { code: "ArrowDown", dir: "down", path: "M4 8h16l-8 12Z" },
+  { code: "ArrowLeft", dir: "left", path: "M16 4v16L4 12Z" },
+] as const;
+const SLOTS = ["b", "a"] as const;
 
 type Held = {
   el: HTMLElement;
   delay?: ReturnType<typeof setTimeout>;
   every?: ReturnType<typeof setInterval>;
 };
-// Botones en pantalla; el CSS solo los muestra con puntero táctil.
+// Gamepad en pantalla; el CSS solo los muestra con puntero táctil.
 export function TouchControls({
   buttons,
   gameRef,
@@ -33,7 +41,7 @@ export function TouchControls({
       if (!current) return;
       clearTimeout(current.delay);
       clearInterval(current.every);
-      delete current.el.dataset.pressed;
+      current.el.classList.remove("on");
       held.current.delete(code);
       gameRef.current?.release(code);
     },
@@ -43,7 +51,7 @@ export function TouchControls({
     if (held.current.has(code)) return;
     const current: Held = { el };
     held.current.set(code, current);
-    el.dataset.pressed = "true";
+    el.classList.add("on");
     gameRef.current?.press(code);
     if (!repeat) return;
     current.delay = setTimeout(() => {
@@ -65,53 +73,83 @@ export function TouchControls({
       for (const code of [...map.keys()]) release(code);
     };
   }, [release]);
-  const renderZone = (zone: TouchButton["zone"]) => (
-    <div className={`touch-${zone}`}>
-      {buttons
-        .filter((b) => b.zone === zone)
-        .map((b) => (
-          <button
-            key={b.code}
-            type="button"
-            className="touch-btn"
-            data-code={b.code}
-            aria-label={b.ariaLabel}
-            onPointerDown={(e) => {
-              e.preventDefault();
-              e.currentTarget.setPointerCapture(e.pointerId);
-              press(b, e.currentTarget);
-            }}
-            onPointerUp={() => release(b.code)}
-            onPointerCancel={() => release(b.code)}
-            onLostPointerCapture={() => release(b.code)}
-            // Activación sin puntero (teclado o lector de pantalla).
-            onClick={(e) => {
-              if (e.detail !== 0) return;
-              gameRef.current?.press(b.code);
-              gameRef.current?.release(b.code);
-            }}
-          >
-            {b.code in ARROW_TURN && b.label.length === 1 ? (
-              <svg
-                viewBox="0 0 10 10"
-                width="20"
-                height="20"
-                aria-hidden="true"
-                style={{ rotate: ARROW_TURN[b.code] }}
-              >
-                <path d="M5 1 9.5 8.5h-9z" fill="currentColor" />
-              </svg>
-            ) : (
-              b.label
-            )}
-          </button>
-        ))}
-    </div>
-  );
+  // Sin botón asignado, la tecla se ve apagada y no responde.
+  const bind = (b: TouchButton | undefined) =>
+    b
+      ? {
+          "data-code": b.code,
+          "aria-label": b.ariaLabel,
+          onPointerDown: (e: PointerEvent<HTMLButtonElement>) => {
+            e.preventDefault();
+            e.currentTarget.setPointerCapture(e.pointerId);
+            press(b, e.currentTarget);
+          },
+          onPointerUp: () => release(b.code),
+          onPointerCancel: () => release(b.code),
+          onLostPointerCapture: () => release(b.code),
+          // Activación sin puntero (teclado o lector de pantalla).
+          onClick: (e: MouseEvent) => {
+            if (e.detail !== 0) return;
+            gameRef.current?.press(b.code);
+            gameRef.current?.release(b.code);
+          },
+        }
+      : { disabled: true, "aria-hidden": true };
   return (
-    <div className="touch-controls">
-      {renderZone("pad")}
-      {renderZone("action")}
+    <div className="touch-controls gp" role="group" aria-label="Gamepad">
+      <div className="gp-body">
+        <div className="gp-col gp-col-left">
+          <div className="gp-dpad">
+            {DPAD.map(({ code, dir, path }) => (
+              <button
+                key={code}
+                type="button"
+                className={`dp dp-${dir}`}
+                {...bind(
+                  buttons.find((b) => b.zone === "pad" && b.code === code),
+                )}
+              >
+                <svg
+                  className="dp-arrow"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path d={path} fill="currentColor" />
+                </svg>
+              </button>
+            ))}
+            <div className="dp-hub" aria-hidden="true">
+              <span className="dp-hub-gem" />
+            </div>
+          </div>
+        </div>
+        <div className="gp-col gp-col-right">
+          <div className="gp-actions">
+            {SLOTS.map((slot) => {
+              const button = buttons.find(
+                (b) => b.zone === "action" && b.slot === slot,
+              );
+              return (
+                <div className="ab-slot" key={slot}>
+                  <button
+                    type="button"
+                    className={`ab ${slot}`}
+                    {...bind(button)}
+                  >
+                    <span className="ab-ring" />
+                    <span className="ab-letter pixel">
+                      {slot.toUpperCase()}
+                    </span>
+                  </button>
+                  <span className="ab-tag pixel" aria-hidden="true">
+                    {button?.zone === "action" ? button.label : ""}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
