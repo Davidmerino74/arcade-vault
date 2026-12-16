@@ -3711,14 +3711,11 @@ a {
   }
 }
 
-/* Vertical: todo sin scroll. Next conserva ocultas las rutas visitadas
+/* Pantalla de juego sin scroll. Next conserva ocultas las rutas visitadas
    (cacheComponents), así que :has() solo cuenta el reproductor visible. */
-@media (hover: none) and (pointer: coarse) and (orientation: portrait) {
+@media (hover: none) and (pointer: coarse) {
   body:has(.av-player:not([style*="display: none"])) footer {
     display: none;
-  }
-  body:has(.av-player:not([style*="display: none"])) .av-nav {
-    padding-block: 8px;
   }
   .av-player {
     margin: 0 auto;
@@ -3730,7 +3727,6 @@ a {
     margin-bottom: 8px;
   }
   .hud-stats {
-    width: 100%;
     justify-content: space-between;
     gap: 8px;
   }
@@ -3745,11 +3741,9 @@ a {
     font-size: 11px;
   }
   .hud-actions {
-    width: 100%;
     gap: 8px;
   }
   .hud-actions .btn {
-    flex: 1;
     padding: 9px 8px;
   }
   .crt {
@@ -3759,16 +3753,8 @@ a {
       0 0 0 3px #1b1b22,
       0 0 0 4px #2a2a35;
   }
-  .crt-screen {
-    /* En pantallas bajas el ancho se limita para que el 4:3 quepa en alto. */
-    width: min(100%, calc((100dvh - 370px) * 4 / 3));
-    margin-inline: auto;
-  }
   .crt-bottom {
     display: none;
-  }
-  .touch-controls {
-    margin-top: 10px;
   }
   .gp-themer {
     gap: 6px;
@@ -3779,11 +3765,106 @@ a {
     padding: 6px 10px;
   }
 }
+
+/* Vertical: controles debajo del canvas. */
+@media (hover: none) and (pointer: coarse) and (orientation: portrait) {
+  body:has(.av-player:not([style*="display: none"])) .av-nav {
+    padding-block: 8px;
+  }
+  .hud-stats,
+  .hud-actions {
+    width: 100%;
+  }
+  .hud-actions .btn {
+    flex: 1;
+  }
+  .crt-screen {
+    /* En pantallas bajas el ancho se limita para que el 4:3 quepa en alto. */
+    width: min(100%, calc((100dvh - 370px) * 4 / 3));
+    margin-inline: auto;
+  }
+  .touch-controls {
+    margin-top: 10px;
+  }
+}
 @media (hover: none) and (pointer: coarse) and (orientation: portrait) and (max-height: 600px) {
   body:has(.av-player:not([style*="display: none"])) .av-nav {
     display: none;
   }
   .crt-screen {
     width: min(100%, calc((100dvh - 300px) * 4 / 3));
+  }
+}
+
+/* Horizontal: canvas centrado, limitado por alto, con los controles a los lados. */
+@media (hover: none) and (pointer: coarse) and (orientation: landscape) {
+  .av-player {
+    --reserved: 210px; /* alto que no es canvas, con la cabecera visible */
+    display: grid;
+    /* Laterales iguales (canvas centrado) salvo que la cruceta no quepa. */
+    grid-template-columns: minmax(max-content, 1fr) auto minmax(
+        max-content,
+        1fr
+      );
+    grid-template-areas:
+      "hud hud hud"
+      "pad crt action"
+      "skin skin skin";
+    align-items: center;
+    column-gap: 8px;
+    max-width: none;
+    padding: 6px;
+  }
+  .player-hud {
+    grid-area: hud;
+    flex-wrap: nowrap;
+    padding: 4px 10px;
+    margin-bottom: 8px;
+  }
+  .hud-stats {
+    flex: 1;
+    justify-content: flex-start;
+    gap: 16px;
+  }
+  .crt {
+    grid-area: crt;
+    justify-self: center;
+    padding: 6px;
+    /* 280px: márgenes, cruceta y columna de acciones */
+    width: min(
+      calc((100dvh - var(--reserved)) * 4 / 3 + 12px),
+      calc(100vw - 280px)
+    );
+  }
+  /* Los dos grupos pasan a ser celdas de la rejilla. */
+  .touch-controls {
+    display: contents;
+  }
+  .touch-pad,
+  .touch-action {
+    touch-action: none;
+    user-select: none;
+  }
+  .touch-pad {
+    grid-area: pad;
+    justify-self: start;
+  }
+  .touch-action {
+    grid-area: action;
+    justify-self: end;
+    flex-direction: column;
+    margin: 0;
+  }
+  .gp-themer {
+    grid-area: skin;
+    margin-top: 8px;
+  }
+}
+@media (hover: none) and (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+  body:has(.av-player:not([style*="display: none"])) .av-nav {
+    display: none;
+  }
+  .av-player {
+    --reserved: 116px;
   }
 }
