@@ -1,7 +1,8 @@
 // Motor de Asteroids. Sin React: canvas, bucle, teclado y callbacks.
 // Portado de references/started-games/02-asteroids/game.js.
+import type { GameHandle } from "./registry";
 import { ASTEROIDS_PALETTES, type AsteroidsPalette } from "./asteroids-skins";
-import { DEFAULT_SKIN, type SkinId } from "./skins";
+import { DEFAULT_SKIN } from "./skins";
 export type AsteroidsStatus = "ready" | "playing" | "paused" | "over";
 export type AsteroidsStats = {
   score: number;
@@ -12,14 +13,7 @@ export type AsteroidsCallbacks = {
   onStats: (stats: AsteroidsStats) => void; // solo cuando cambia algún valor
   onStatus: (status: AsteroidsStatus) => void; // en cada transición
 };
-export type AsteroidsGame = {
-  pause(): void;
-  resume(): void;
-  end(): void; // botón FIN: fuerza "over"
-  restart(): void; // partida nueva, directa a "playing"
-  destroy(): void; // cancela rAF y quita listeners y observers
-  setSkin?(skin: SkinId): void; // en caliente, sin tocar la partida
-};
+export type AsteroidsGame = GameHandle;
 const W = 800;
 const H = 600;
 const POWERUP_DROP_CHANCE = 0.15;
@@ -28,7 +22,6 @@ const POWERUP_TTL = 12;
 const TRIPLE_SPREAD = 0.18;
 const RESPAWN_DELAY = 2;
 const SAFE_DIST = 130;
-
 // Teclas que harían scroll o activarían un botón durante la partida.
 const GAME_KEYS = ["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
 const RADII = [0, 16, 30, 50]; // por tamaño 1, 2, 3
@@ -322,7 +315,6 @@ export function createAsteroids(
   const context = canvas.getContext("2d");
   if (!context) throw new Error("Canvas 2D no disponible");
   const ctx: CanvasRenderingContext2D = context;
-
   // Lógica en 800×600; el bitmap sigue el tamaño en pantalla × devicePixelRatio.
   function resize() {
     const cssWidth = Math.min(
@@ -385,21 +377,18 @@ export function createAsteroids(
     clearInput();
     setStatus("paused");
   }
-
   function resume() {
     if (status !== "paused") return;
     clearInput();
     lastTime = null;
     setStatus("playing");
   }
-
   // En "paused" y "over" las teclas quedan libres (p. ej. escribir en el modal).
   function capturesKey(code: string) {
     return (
       (status === "ready" || status === "playing") && GAME_KEYS.includes(code)
     );
   }
-
   function onKeyDown(e: KeyboardEvent) {
     if (e.code === "KeyP" || e.code === "Escape") {
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -413,26 +402,29 @@ export function createAsteroids(
       const focused = document.activeElement;
       if (focused instanceof HTMLElement) focused.blur();
     }
-    if (!keys[e.code]) justPressed[e.code] = true;
-    keys[e.code] = true;
+    handlePress(e.code);
   }
-
   function onKeyUp(e: KeyboardEvent) {
     // Firefox activa los botones en keyup.
     if (capturesKey(e.code)) e.preventDefault();
-    keys[e.code] = false;
+    handleRelease(e.code);
   }
-
+  // Compartido por teclado y botones táctiles.
+  function handlePress(code: string) {
+    if (!keys[code]) justPressed[code] = true;
+    keys[code] = true;
+  }
+  function handleRelease(code: string) {
+    keys[code] = false;
+  }
   // Pausa automática. No se reanuda sola.
   function onBlur() {
     clearInput(); // también en "ready", donde pause() no hace nada
     pause();
   }
-
   function onVisibilityChange() {
     if (document.hidden) onBlur();
   }
-
   function spawnAsteroids(count: number) {
     for (let i = 0; i < count; i++) {
       let x: number;
@@ -603,6 +595,10 @@ export function createAsteroids(
   resize();
   frame = requestAnimationFrame(loop);
   return {
+    press(code) {
+      if (capturesKey(code)) handlePress(code);
+    },
+    release: handleRelease,
     pause,
     resume,
     setSkin(skin) {

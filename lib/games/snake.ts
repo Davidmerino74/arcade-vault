@@ -1,5 +1,6 @@
 // Motor de Snake creado desde cero. Sin React ni DOM propio: recibe el canvas
 // y expone un contrato mínimo. Rejilla 20×15 de 32 px, muros letales, sin vidas.
+import type { GameHandle } from "./registry";
 import { DEFAULT_SKIN, type SkinId } from "./skins";
 import { SNAKE_PALETTES } from "./snake-skins";
 import { FRUITS, FRUITS_SRC, tintSprite } from "./snake-sprites";
@@ -13,14 +14,7 @@ export type SnakeCallbacks = {
   onStats: (stats: SnakeStats) => void; // solo cuando cambia algún valor
   onStatus: (status: SnakeStatus) => void; // en cada transición
 };
-export type SnakeGame = {
-  pause(): void;
-  resume(): void;
-  end(): void; // botón FIN: fuerza "over"
-  restart(): void; // partida nueva, directa a "playing"
-  destroy(): void; // cancela rAF y quita listeners y observers
-  setSkin?(skin: SkinId): void; // en caliente, sin reiniciar la partida
-};
+export type SnakeGame = GameHandle;
 const COLS = 20;
 const ROWS = 15;
 const CELL = 32;
@@ -224,15 +218,19 @@ export function createSnake(
     e.preventDefault();
     const focused = document.activeElement;
     if (focused instanceof HTMLElement) focused.blur();
+    handlePress(e.code, e.repeat);
+  }
+  // Compartido por teclado y botones táctiles.
+  function handlePress(code: string, repeat: boolean) {
     if (status === "ready") {
-      if (e.code === "Space" && !e.repeat) {
+      if (code === "Space" && !repeat) {
         lastTime = null;
         accumulator = 0;
         setStatus("playing");
       }
       return;
     }
-    const dir = DIRECTION_KEYS[e.code];
+    const dir = DIRECTION_KEYS[code];
     if (dir) enqueueTurn(dir);
   }
   function onKeyUp(e: KeyboardEvent) {
@@ -401,6 +399,10 @@ export function createSnake(
   resize();
   frame = requestAnimationFrame(loop);
   return {
+    press(code, repeat = false) {
+      if (capturesKey(code)) handlePress(code, repeat);
+    },
+    release() {}, // sin estado mantenido
     pause,
     resume,
     setSkin(next) {

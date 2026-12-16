@@ -1,5 +1,6 @@
 // Motor de Arkanoid portado de references/started-games/04-arkanoid/game.js.
 // Sin React ni DOM propio: recibe el canvas y expone un contrato mínimo.
+import type { GameHandle } from "./registry";
 import {
   EXPLOSION_DURATION,
   EXPLOSION_FRAMES,
@@ -10,7 +11,7 @@ import {
   type SpriteRect,
 } from "./arkanoid-levels";
 import { ARKANOID_PALETTES, type ArkanoidArt } from "./arkanoid-skins";
-import { DEFAULT_SKIN, type SkinId } from "./skins";
+import { DEFAULT_SKIN } from "./skins";
 export type ArkanoidStatus = "ready" | "playing" | "paused" | "over";
 export type ArkanoidStats = {
   score: number;
@@ -21,14 +22,7 @@ export type ArkanoidCallbacks = {
   onStats: (stats: ArkanoidStats) => void; // solo cuando cambia algún valor
   onStatus: (status: ArkanoidStatus) => void; // en cada transición
 };
-export type ArkanoidGame = {
-  pause(): void;
-  resume(): void;
-  end(): void; // botón FIN: fuerza "over"
-  restart(): void; // partida nueva, directa a "playing"
-  destroy(): void; // cancela rAF y quita listeners y observers
-  setSkin?(skin: SkinId): void; // en caliente, sin tocar la partida
-};
+export type ArkanoidGame = GameHandle;
 const W = 800;
 const H = 600;
 const PADDLE_SPEED = 400;
@@ -197,21 +191,28 @@ export function createArkanoid(
     // Que Espacio no active el botón o enlace que tenga el foco.
     const focused = document.activeElement;
     if (focused instanceof HTMLElement) focused.blur();
+    handlePress(e.code, e.repeat);
+  }
+  function onKeyUp(e: KeyboardEvent) {
+    handleRelease(e.code);
+    // Firefox activa los botones en keyup.
+    if (capturesKey(e.code)) e.preventDefault();
+  }
+  // Compartido por teclado y botones táctiles.
+  function handlePress(code: string, repeat: boolean) {
     if (status === "ready") {
-      if (e.code === "Space" && !e.repeat && sheetReady) {
+      if (code === "Space" && !repeat && sheetReady) {
         lastTime = null;
         setStatus("playing");
       }
       return;
     }
-    if (e.code === "ArrowLeft") keys.ArrowLeft = true;
-    if (e.code === "ArrowRight") keys.ArrowRight = true;
+    if (code === "ArrowLeft") keys.ArrowLeft = true;
+    if (code === "ArrowRight") keys.ArrowRight = true;
   }
-  function onKeyUp(e: KeyboardEvent) {
-    if (e.code === "ArrowLeft") keys.ArrowLeft = false;
-    if (e.code === "ArrowRight") keys.ArrowRight = false;
-    // Firefox activa los botones en keyup.
-    if (capturesKey(e.code)) e.preventDefault();
+  function handleRelease(code: string) {
+    if (code === "ArrowLeft") keys.ArrowLeft = false;
+    if (code === "ArrowRight") keys.ArrowRight = false;
   }
   function onMouseMove(e: MouseEvent) {
     if (status !== "playing") return;
@@ -441,6 +442,10 @@ export function createArkanoid(
   resize();
   frame = requestAnimationFrame(loop);
   return {
+    press(code, repeat = false) {
+      if (capturesKey(code)) handlePress(code, repeat);
+    },
+    release: handleRelease,
     pause,
     resume,
     setSkin(skin) {
