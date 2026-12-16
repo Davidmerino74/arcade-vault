@@ -57,7 +57,7 @@ Usa `AskUserQuestion` en bloques de 3–5, recomendación primero y etiquetada. 
 - **Assets y sonido**: ¿se portan? (`public/games/<id>/`). Por defecto, sonido fuera de alcance.
 - **Aspecto**: original escalado (recomendado) o recoloreado con tokens neón.
 - **Canvas**: tamaño lógico y proporción (el original), escalado HiDPI.
-- **Táctil**: aviso "REQUIERE TECLADO" por defecto; controles táctiles fuera.
+- **Táctil** (obligatorio, SPEC 11): qué botones (`pad`/`action`), cuáles repiten y si hay arrastre sobre el canvas.
 - **Leaderboard**: top 10 real con las mismas reglas que SPEC 06 (anónimo, nombre `^[A-Z0-9_ ]{1,12}$`, score 0–999999). Si el juego puntúa por encima de 999999 o con otra escala, pregunta y registra la decisión.
 - **Decisiones cerradas / riesgos**.
 

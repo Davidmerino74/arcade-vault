@@ -1,5 +1,7 @@
 // Motor de Arkanoid portado de references/started-games/04-arkanoid/game.js.
 // Sin React ni DOM propio: recibe el canvas y expone un contrato mínimo.
+import { TOUCH_QUERY } from "./touch";
+import type { GameHandle } from "./registry";
 import {
   EXPLOSION_DURATION,
   EXPLOSION_FRAMES,
@@ -10,7 +12,7 @@ import {
   type SpriteRect,
 } from "./arkanoid-levels";
 import { ARKANOID_PALETTES, type ArkanoidArt } from "./arkanoid-skins";
-import { DEFAULT_SKIN, type SkinId } from "./skins";
+import { DEFAULT_SKIN } from "./skins";
 export type ArkanoidStatus = "ready" | "playing" | "paused" | "over";
 export type ArkanoidStats = {
   score: number;
@@ -21,14 +23,7 @@ export type ArkanoidCallbacks = {
   onStats: (stats: ArkanoidStats) => void; // solo cuando cambia algún valor
   onStatus: (status: ArkanoidStatus) => void; // en cada transición
 };
-export type ArkanoidGame = {
-  pause(): void;
-  resume(): void;
-  end(): void; // botón FIN: fuerza "over"
-  restart(): void; // partida nueva, directa a "playing"
-  destroy(): void; // cancela rAF y quita listeners y observers
-  setSkin?(skin: SkinId): void; // en caliente, sin tocar la partida
-};
+export type ArkanoidGame = GameHandle;
 const W = 800;
 const H = 600;
 const PADDLE_SPEED = 400;
@@ -197,28 +192,36 @@ export function createArkanoid(
     // Que Espacio no active el botón o enlace que tenga el foco.
     const focused = document.activeElement;
     if (focused instanceof HTMLElement) focused.blur();
+    handlePress(e.code, e.repeat);
+  }
+  function onKeyUp(e: KeyboardEvent) {
+    handleRelease(e.code);
+    // Firefox activa los botones en keyup.
+    if (capturesKey(e.code)) e.preventDefault();
+  }
+  // Compartido por teclado y botones táctiles.
+  function handlePress(code: string, repeat: boolean) {
     if (status === "ready") {
-      if (e.code === "Space" && !e.repeat && sheetReady) {
+      if (code === "Space" && !repeat && sheetReady) {
         lastTime = null;
         setStatus("playing");
       }
       return;
     }
-    if (e.code === "ArrowLeft") keys.ArrowLeft = true;
-    if (e.code === "ArrowRight") keys.ArrowRight = true;
+    if (code === "ArrowLeft") keys.ArrowLeft = true;
+    if (code === "ArrowRight") keys.ArrowRight = true;
   }
-  function onKeyUp(e: KeyboardEvent) {
-    if (e.code === "ArrowLeft") keys.ArrowLeft = false;
-    if (e.code === "ArrowRight") keys.ArrowRight = false;
-    // Firefox activa los botones en keyup.
-    if (capturesKey(e.code)) e.preventDefault();
+  function handleRelease(code: string) {
+    if (code === "ArrowLeft") keys.ArrowLeft = false;
+    if (code === "ArrowRight") keys.ArrowRight = false;
   }
-  function onMouseMove(e: MouseEvent) {
+  // Ratón o dedo: la pala sigue al puntero.
+  function onPointer(e: PointerEvent) {
     if (status !== "playing") return;
     const rect = canvas.getBoundingClientRect();
     if (rect.width === 0) return;
-    const mouseX = ((e.clientX - rect.left) * W) / rect.width;
-    paddle.x = Math.max(0, Math.min(W - paddle.w, mouseX - paddle.w / 2));
+    const pointerX = ((e.clientX - rect.left) * W) / rect.width;
+    paddle.x = Math.max(0, Math.min(W - paddle.w, pointerX - paddle.w / 2));
   }
   // Pausa automática. No se reanuda sola.
   function onBlur() {
@@ -328,6 +331,7 @@ export function createArkanoid(
     sprite(SPRITES.paddle, paddle.x, paddle.y, paddle.w, paddle.h);
     sprite(SPRITES.ball, ball.x, ball.y, ball.w, ball.h);
   }
+  const touchInput = window.matchMedia(TOUCH_QUERY);
   function drawReadyScreen() {
     ctx.fillStyle = palette.overlay;
     ctx.fillRect(0, 0, W, H);
@@ -336,12 +340,17 @@ export function createArkanoid(
     ctx.fillStyle = palette.title;
     ctx.font = "bold 46px monospace";
     ctx.fillText(
-      sheetReady ? "PULSA ESPACIO" : "CARGANDO...",
+      !sheetReady
+        ? "CARGANDO..."
+        : touchInput.matches
+          ? "TOCA PARA EMPEZAR"
+          : "PULSA ESPACIO",
       W / 2,
       H / 2 + 20,
     );
     ctx.font = "18px monospace";
     ctx.fillStyle = palette.hint;
+    if (touchInput.matches) return;
     ctx.fillText("← →  /  RATÓN  MOVER PALETA", W / 2, H / 2 + 80);
     ctx.fillText("P / ESC  PAUSA", W / 2, H / 2 + 112);
   }
@@ -431,7 +440,8 @@ export function createArkanoid(
   window.addEventListener("keyup", onKeyUp);
   window.addEventListener("blur", onBlur);
   document.addEventListener("visibilitychange", onVisibilityChange);
-  canvas.addEventListener("mousemove", onMouseMove);
+  canvas.addEventListener("pointerdown", onPointer);
+  canvas.addEventListener("pointermove", onPointer);
   initGame();
   emitStats();
   callbacks.onStatus(status);
@@ -441,6 +451,10 @@ export function createArkanoid(
   resize();
   frame = requestAnimationFrame(loop);
   return {
+    press(code, repeat = false) {
+      if (capturesKey(code)) handlePress(code, repeat);
+    },
+    release: handleRelease,
     pause,
     resume,
     setSkin(skin) {
@@ -467,7 +481,8 @@ export function createArkanoid(
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("blur", onBlur);
       document.removeEventListener("visibilitychange", onVisibilityChange);
-      canvas.removeEventListener("mousemove", onMouseMove);
+      canvas.removeEventListener("pointerdown", onPointer);
+      canvas.removeEventListener("pointermove", onPointer);
     },
   };
 }

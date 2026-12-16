@@ -46,6 +46,8 @@ export type XGame = {
   end(): void;
   restart(): void;
   destroy(): void;
+  press(code: TouchButton["code"], repeat?: boolean): void; // botones táctiles
+  release(code: TouchButton["code"]): void;
 };
 export function createX(canvas: HTMLCanvasElement, cb: XCallbacks): XGame;
 ```
@@ -61,7 +63,15 @@ Convenciones del motor:
 - El canvas no dibuja puntuación, vidas, nivel ni GAME OVER: lo hace el HUD/modal de React.
 - Estados internos (p. ej. `dead`) no salen al exterior.
 
-Componente canvas: `useEffect` crea el motor, `useEffectEvent` para callbacks (sin recrear), `destroy()` al desmontar, expone la instancia por `gameRef`, incluye `<div className="…-touch-notice">REQUIERE TECLADO</div>` con `@media (hover: none) and (pointer: coarse)`.
+Componente canvas: `useEffect` crea el motor, `useEffectEvent` para callbacks (sin recrear), `destroy()` al desmontar, expone la instancia por `gameRef`, devuelve solo el `<canvas>` (sin avisos táctiles).
+
+## Controles táctiles (SPEC 11, obligatorios)
+
+- `GameEntry.touch: readonly TouchButton[]` en `lib/games/registry.ts`: `code`, `label`, `ariaLabel`, `zone` (`pad` = dirección, `action` = acciones), `repeat?` (repite al mantener). Los pinta `components/games/touch-controls.tsx`; no se crean botones propios por juego.
+- `XGame` es alias de `GameHandle`. Teclado y `press`/`release` comparten `handlePress`/`handleRelease`; `press` solo actúa en `ready`/`playing`; `preventDefault` se queda en el listener DOM. Sin `KeyboardEvent` sintéticos.
+- Inicio: tocar el canvas en `ready` equivale a `Space` (ya lo hace `game-player.tsx`). Con `matchMedia(TOUCH_QUERY)` (`lib/games/touch.ts`) el canvas dibuja "TOCA PARA EMPEZAR" y omite la ayuda de teclado.
+- Si hay puntero sobre el canvas: Pointer Events (`pointerdown`/`pointermove`, no `mouse*`) y `touch-action: none`.
+- Layout: pantalla sin scroll en 375×667 y 667×375 (ya resuelto en `app/globals.css`); en horizontal la cruceta cabe en 3 columnas de 56 px y las acciones en una columna.
 
 ## Leaderboard (SPEC 06)
 

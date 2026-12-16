@@ -31,13 +31,10 @@ export function ArkanoidCanvas({
     };
   }, [gameRef]);
   return (
-    <>
-      <canvas
-        ref={canvasRef}
-        className="arkanoid-canvas"
-        aria-label="Juego Arkanoid"
-      />
-      <div className="arkanoid-touch-notice">REQUIERE TECLADO</div>
-    </>
+    <canvas
+      ref={canvasRef}
+      className="arkanoid-canvas"
+      aria-label="Juego Arkanoid"
+    />
   );
 }

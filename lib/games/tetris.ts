@@ -1,5 +1,7 @@
 // Motor de Tetris. Sin React: canvas, bucle, teclado y callbacks.
 // Portado de references/started-games/03-tetris/game.js.
+import { TOUCH_QUERY } from "./touch";
+import type { GameHandle } from "./registry";
 export type TetrisStatus = "ready" | "playing" | "paused" | "over";
 export type TetrisStats = {
   score: number;
@@ -10,13 +12,7 @@ export type TetrisCallbacks = {
   onStats: (stats: TetrisStats) => void; // solo cuando cambia algún valor
   onStatus: (status: TetrisStatus) => void; // en cada transición
 };
-export type TetrisGame = {
-  pause(): void;
-  resume(): void;
-  end(): void; // botón FIN: fuerza "over"
-  restart(): void; // partida nueva, directa a "playing"
-  destroy(): void; // cancela rAF y quita listeners y observers
-};
+export type TetrisGame = GameHandle;
 // Canvas lógico 4:3; el tablero (300×600) y el NEXT se dibujan dentro.
 const W = 800;
 const H = 600;
@@ -283,15 +279,19 @@ export function createTetris(
     // Que Espacio no active el botón o enlace que tenga el foco.
     const focused = document.activeElement;
     if (focused instanceof HTMLElement) focused.blur();
+    handlePress(e.code, e.repeat);
+  }
+  // Compartido por teclado y botones táctiles.
+  function handlePress(code: string, repeat: boolean) {
     if (status === "ready") {
-      if (e.code === "Space" && !e.repeat) {
+      if (code === "Space" && !repeat) {
         lastTime = null;
         dropAccum = 0;
         setStatus("playing");
       }
       return;
     }
-    switch (e.code) {
+    switch (code) {
       case "ArrowLeft":
         if (!collide(current.shape, current.x - 1, current.y)) current.x--;
         break;
@@ -303,10 +303,10 @@ export function createTetris(
         break;
       case "ArrowUp":
       case "KeyX":
-        if (!e.repeat) tryRotate();
+        if (!repeat) tryRotate();
         break;
       case "Space":
-        if (!e.repeat) hardDrop();
+        if (!repeat) hardDrop();
         break;
     }
     emitStats();
@@ -396,6 +396,7 @@ export function createTetris(
         drawBlock(offX + c, offY + r, shape[r][c]);
     ctx.restore();
   }
+  const touchInput = window.matchMedia(TOUCH_QUERY);
   function drawReadyScreen() {
     ctx.fillStyle = "rgba(0,0,0,0.6)";
     ctx.fillRect(0, 0, W, H);
@@ -403,9 +404,14 @@ export function createTetris(
     ctx.textBaseline = "middle";
     ctx.fillStyle = "#fff";
     ctx.font = "bold 46px monospace";
-    ctx.fillText("PULSA ESPACIO", W / 2, H / 2 - 50);
+    ctx.fillText(
+      touchInput.matches ? "TOCA PARA EMPEZAR" : "PULSA ESPACIO",
+      W / 2,
+      H / 2 - 50,
+    );
     ctx.font = "18px monospace";
     ctx.fillStyle = "rgba(255,255,255,0.65)";
+    if (touchInput.matches) return;
     ctx.fillText("← →  MOVER     ↑ / X  ROTAR", W / 2, H / 2 + 10);
     ctx.fillText("↓  BAJAR     ESPACIO  CAÍDA RÁPIDA", W / 2, H / 2 + 42);
     ctx.fillText("P / ESC  PAUSA", W / 2, H / 2 + 74);
@@ -449,6 +455,10 @@ export function createTetris(
   resize();
   frame = requestAnimationFrame(loop);
   return {
+    press(code, repeat = false) {
+      if (capturesKey(code)) handlePress(code, repeat);
+    },
+    release() {}, // sin estado mantenido
     pause,
     resume,
     end() {

@@ -1,36 +1,32 @@
 "use client";
-
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { submitScore } from "@/app/juegos/[id]/jugar/actions";
 import { SkinPicker } from "@/components/games/skin-picker";
+import { TouchControls } from "@/components/games/touch-controls";
 import { useSkin } from "@/components/games/use-skin";
+import { TOUCH_QUERY } from "@/lib/games/touch";
 import {
   GAME_REGISTRY,
   type GameHandle,
   type GameStats,
   type GameStatus,
 } from "@/lib/games/registry";
-
 const LIVES = 3;
 const POINTS_PER_LEVEL = 2500;
 const NAME_RE = /^[A-Z0-9_ ]{1,12}$/;
-
 const SAVE_ERRORS = {
   invalid: "NOMBRE NO VÁLIDO: 1-12 CARACTERES (A-Z, 0-9, _ Y ESPACIO)",
   failed: "NO SE PUDO GUARDAR. INTÉNTALO DE NUEVO",
 } as const;
-
 export function GamePlayer({ id, title }: { id: string; title: string }) {
   // Juego con motor real si está en el registro; si no, arena simulada.
   const entry = GAME_REGISTRY[id];
   const isReal = entry !== undefined;
-
   // Arena simulada (resto de juegos)
   const [simScore, setSimScore] = useState(0);
   const [simPaused, setSimPaused] = useState(false);
   const [simOver, setSimOver] = useState(false);
-
   // Motor real
   const gameRef = useRef<GameHandle | null>(null);
   const [stats, setStats] = useState<GameStats>(
@@ -38,17 +34,14 @@ export function GamePlayer({ id, title }: { id: string; title: string }) {
   );
   const [status, setStatus] = useState<GameStatus>("ready");
   const [skin, setSkin] = useSkin();
-
   // Los efectos del canvas van antes: aquí el motor ya existe.
   useEffect(() => {
     gameRef.current?.setSkin?.(skin);
   }, [skin, entry]);
-
   const [name, setName] = useState("INVITADO");
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
-
   const score = isReal ? stats.score : simScore;
   const lives = isReal ? (stats.lives ?? LIVES) : LIVES;
   const lines = stats.lines ?? 0;
@@ -61,7 +54,6 @@ export function GamePlayer({ id, title }: { id: string; title: string }) {
   const showLives = entry ? entry.hud.lives : true;
   const showLines = entry ? entry.hud.lines : false;
   const showLength = entry?.hud.length ?? false;
-
   useEffect(() => {
     if (isReal || simOver || simPaused) return;
     const t = setInterval(
@@ -70,7 +62,6 @@ export function GamePlayer({ id, title }: { id: string; title: string }) {
     );
     return () => clearInterval(t);
   }, [isReal, simOver, simPaused]);
-
   // "ready" = motor recién creado. Con cacheComponents el estado de React
   // sobrevive al salir y volver, así que se descarta el guardado anterior.
   const onEngineStatus = (next: GameStatus) => {
@@ -80,18 +71,15 @@ export function GamePlayer({ id, title }: { id: string; title: string }) {
       setSaveError(null);
     }
   };
-
   const togglePause = () => {
     if (!isReal) setSimPaused((p) => !p);
     else if (paused) gameRef.current?.resume();
     else gameRef.current?.pause();
   };
-
   const finish = () => {
     if (isReal) gameRef.current?.end();
     else setSimOver(true);
   };
-
   const save = async () => {
     if (saving || saved) return;
     if (!isReal) {
@@ -115,7 +103,6 @@ export function GamePlayer({ id, title }: { id: string; title: string }) {
       setSaving(false);
     }
   };
-
   const restart = () => {
     setSaved(false);
     setSaveError(null);
@@ -127,11 +114,17 @@ export function GamePlayer({ id, title }: { id: string; title: string }) {
     setSimPaused(false);
     setSimOver(false);
   };
-
   return (
-    <div className="av-player fade-in">
+    <div
+      className="av-player fade-in"
+      // La pulsación larga no abre el menú en táctil (salvo en el nombre).
+      onContextMenu={(e) => {
+        if (e.target instanceof HTMLInputElement) return;
+        if (window.matchMedia(TOUCH_QUERY).matches) e.preventDefault();
+      }}
+    >
       <div className="player-hud">
-        <div style={{ display: "flex", gap: 24, flexWrap: "wrap" }}>
+        <div className="hud-stats">
           <div className="hud-stat">
             <div className="l">Jugador</div>
             <div className="v" style={{ color: "var(--ink)" }}>
@@ -177,9 +170,16 @@ export function GamePlayer({ id, title }: { id: string; title: string }) {
           </Link>
         </div>
       </div>
-
       <div className="crt">
-        <div className="crt-screen">
+        <div
+          className="crt-screen"
+          // Tocar la pantalla en "ready" equivale a Espacio.
+          onPointerUp={(e) => {
+            if (status !== "ready" || e.pointerType === "mouse") return;
+            gameRef.current?.press("Space");
+            gameRef.current?.release("Space");
+          }}
+        >
           {entry ? (
             <entry.Canvas
               gameRef={gameRef}
@@ -225,9 +225,14 @@ export function GamePlayer({ id, title }: { id: string; title: string }) {
           <span>CARGA · 1MB</span>
         </div>
       </div>
-
+      {entry && (
+        <TouchControls
+          buttons={entry.touch}
+          gameRef={gameRef}
+          status={status}
+        />
+      )}
       {entry?.skins && <SkinPicker skin={skin} onSelect={setSkin} />}
-
       {over && (
         <div className="modal-bd">
           <div className="modal">

@@ -31,13 +31,10 @@ export function AsteroidsCanvas({ gameRef, onStats, onStatus }: Props) {
     };
   }, [gameRef]);
   return (
-    <>
-      <canvas
-        ref={canvasRef}
-        className="asteroids-canvas"
-        aria-label="Juego Asteroides"
-      />
-      <div className="asteroids-touch-notice">REQUIERE TECLADO</div>
-    </>
+    <canvas
+      ref={canvasRef}
+      className="asteroids-canvas"
+      aria-label="Juego Asteroides"
+    />
   );
 }
