@@ -2,7 +2,7 @@
 // Coordenadas tomadas de references/source-assets/snake-assets/sprites.js; los
 // nombres del atlas original no coincidían con la hoja y se corrigieron tras
 // comprobar visualmente cada recorte.
-
+import type { FruitStyle } from "./snake-skins";
 export type FruitSprite = {
   name: string;
   x: number;
@@ -10,9 +10,7 @@ export type FruitSprite = {
   w: number;
   h: number;
 };
-
 export const FRUITS_SRC = "/games/snake/fruits.png";
-
 export const FRUITS: readonly FruitSprite[] = [
   { name: "apple", x: 34, y: 136, w: 110, h: 160 },
   { name: "banana", x: 186, y: 136, w: 150, h: 160 },
@@ -37,3 +35,48 @@ export const FRUITS: readonly FruitSprite[] = [
   { name: "tomato", x: 3454, y: 136, w: 150, h: 160 },
   { name: "fruit-bowl", x: 3637, y: 136, w: 130, h: 160 },
 ];
+const OUTLINE = 9; // px de la hoja: ~1,5 px lógicos al dibujar la fruta
+// Variante de un recorte para una skin. Devuelve un canvas con `pad` px de
+// margen por lado; se genera una vez y el motor lo cachea.
+export function tintSprite(
+  sheet: HTMLImageElement,
+  s: FruitSprite,
+  style: Exclude<FruitStyle, { kind: "original" }>,
+): { canvas: HTMLCanvasElement; pad: number } {
+  const pad = style.kind === "outline" ? OUTLINE : 0;
+  const canvas = document.createElement("canvas");
+  canvas.width = s.w + pad * 2;
+  canvas.height = s.h + pad * 2;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx) return { canvas, pad };
+  const blit = (dx: number, dy: number) =>
+    ctx.drawImage(sheet, s.x, s.y, s.w, s.h, pad + dx, pad + dy, s.w, s.h);
+  if (style.kind === "outline") {
+    // Silueta desplazada en 8 direcciones, teñida, y el sprite encima.
+    for (const dx of [-pad, 0, pad]) {
+      for (const dy of [-pad, 0, pad]) blit(dx, dy);
+    }
+    ctx.globalCompositeOperation = "source-in";
+    ctx.fillStyle = style.color;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.globalCompositeOperation = "source-over";
+    blit(0, 0);
+    return { canvas, pad };
+  }
+  // Duotono: los brillos al tono claro, el resto al principal.
+  blit(0, 0);
+  const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const d = image.data;
+  const main = hexToRgb(style.main);
+  const light = hexToRgb(style.light);
+  for (let i = 0; i < d.length; i += 4) {
+    const luma = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+    [d[i], d[i + 1], d[i + 2]] = luma > 165 ? light : main;
+  }
+  ctx.putImageData(image, 0, 0);
+  return { canvas, pad };
+}
+function hexToRgb(hex: string): [number, number, number] {
+  const n = parseInt(hex.slice(1), 16);
+  return [n >> 16, (n >> 8) & 255, n & 255];
+}

@@ -8,7 +8,7 @@ El aspecto actual de cada juego es la base de `clásico`, pero no cuenta como �
 
 | id         | título     | clásico | neón | retro | fecha |
 | ---------- | ---------- | ------- | ---- | ----- | ----- |
-| asteroides | ASTEROIDES | —       | —    | —     |       |
+| asteroides | ASTEROIDES | ✅      | ✅   | ✅    | 2026-12-16 |
 | tetris     | TETRIS     | —       | —    | —     |       |
-| arkanoid   | ARKANOID   | —       | —    | —     |       |
-| snake      | SNAKE      | —       | —    | —     |       |
+| arkanoid   | ARKANOID   | ✅      | ✅   | ✅    | 2026-12-16 |
+| snake      | SNAKE      | ✅      | ✅   | ✅    | 2026-12-16 |
