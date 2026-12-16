@@ -47,6 +47,7 @@ Spec Driven Design (skills de `Klerith/fernando-skills`, ver `skills-lock.json`)
 - Agente `game-planner` (`.claude/agents/`) → decide qué juego nuevo encaja; memoria propia (`memory: project`) + To Do en `references/game-suggestions-todo.md` (única excepción escribible en `references/`). Flujo: `game-planner` → `/add-game` → `/spec-impl`.
 - Agente `game-jam` (`.claude/agents/`) → recibe un tema e inventa 1 juego; escribe 2–3 specs variantes + README en `specs/game-jam/<id>/` (solo ahí). Elegir una, copiarla a `specs/NN-juego-<id>.md` y `/spec-impl`.
 - Agente `skin-designer` (`.claude/agents/`) → aplica skins `clasico` (default), `neon` y `retro` (modo oscuro) a **un** juego, el que se le indique; nunca a todos. Estado en `references/game-with-themes.md` (escribible por él).
+- Agente `mobile-porter` (`.claude/agents/`) → audita con Playwright y corrige la vista en escritorio y móvil (ref. SPEC 11). `@mobile-porter [ruta o juego]`.
 - Usa siempre `/frontend-design` para diseñar interfaz de usuario.
 
 ## Tooling Claude
