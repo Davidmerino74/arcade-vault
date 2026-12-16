@@ -1013,6 +1013,11 @@ a {
   margin-bottom: 18px;
   flex-wrap: wrap;
 }
+.hud-stats {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
 .hud-stat {
   display: flex;
   flex-direction: column;
@@ -3672,5 +3677,113 @@ a {
 @keyframes spinpix {
   to {
     transform: rotate(360deg);
+  }
+}
+
+/* ===== SPEC 11: pantalla de juego táctil ===== */
+
+/* Modal arriba y con scroll propio: el teclado virtual tapa la mitad inferior. */
+@media (hover: none) and (pointer: coarse) {
+  .modal-bd {
+    align-items: flex-start;
+    overflow-y: auto;
+    padding: 8px;
+  }
+  .modal {
+    padding: 16px;
+  }
+  .modal h2 {
+    margin-bottom: 8px;
+    font-size: 16px;
+  }
+  .modal .final {
+    margin: 8px 0 0;
+    font-size: 24px;
+  }
+  .modal .input-row {
+    margin: 10px 0 0;
+  }
+  .modal .input-row input {
+    font-size: 16px; /* menos de 16px hace que iOS amplíe al enfocar */
+  }
+  .modal .actions {
+    margin-top: 10px;
+  }
+}
+
+/* Vertical: todo sin scroll. Next conserva ocultas las rutas visitadas
+   (cacheComponents), así que :has() solo cuenta el reproductor visible. */
+@media (hover: none) and (pointer: coarse) and (orientation: portrait) {
+  body:has(.av-player:not([style*="display: none"])) footer {
+    display: none;
+  }
+  body:has(.av-player:not([style*="display: none"])) .av-nav {
+    padding-block: 8px;
+  }
+  .av-player {
+    margin: 0 auto;
+    padding: 8px;
+  }
+  .player-hud {
+    gap: 8px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+  }
+  .hud-stats {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .hud-stat {
+    gap: 2px;
+  }
+  .hud-stat .l {
+    font-size: 9px;
+    letter-spacing: 0.06em;
+  }
+  .hud-stat .v {
+    font-size: 11px;
+  }
+  .hud-actions {
+    width: 100%;
+    gap: 8px;
+  }
+  .hud-actions .btn {
+    flex: 1;
+    padding: 9px 8px;
+  }
+  .crt {
+    padding: 8px;
+    border-radius: 16px;
+    box-shadow:
+      0 0 0 3px #1b1b22,
+      0 0 0 4px #2a2a35;
+  }
+  .crt-screen {
+    /* En pantallas bajas el ancho se limita para que el 4:3 quepa en alto. */
+    width: min(100%, calc((100dvh - 370px) * 4 / 3));
+    margin-inline: auto;
+  }
+  .crt-bottom {
+    display: none;
+  }
+  .touch-controls {
+    margin-top: 10px;
+  }
+  .gp-themer {
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .gp-themer .swatch {
+    gap: 6px;
+    padding: 6px 10px;
+  }
+}
+@media (hover: none) and (pointer: coarse) and (orientation: portrait) and (max-height: 600px) {
+  body:has(.av-player:not([style*="display: none"])) .av-nav {
+    display: none;
+  }
+  .crt-screen {
+    width: min(100%, calc((100dvh - 300px) * 4 / 3));
   }
 }
