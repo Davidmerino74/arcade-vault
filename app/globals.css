@@ -309,6 +309,15 @@ a {
     display: inline-flex;
   }
 }
+/* 375 px: logo, sesión y menú caben sin ensanchar la página */
+@media (max-width: 480px) {
+  .av-nav {
+    gap: 8px;
+  }
+  .av-nav .auth-btn {
+    margin-left: 0;
+  }
+}
 .av-mobile-panel {
   position: fixed;
   inset: 0 0 0 auto;
@@ -1334,11 +1343,16 @@ a {
 }
 .modal .input-row {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin: 22px 0 12px;
 }
+.modal .input-row .btn {
+  flex: 1 0 auto;
+}
 .modal .input-row input {
-  flex: 1;
+  flex: 1 1 140px;
+  min-width: 0;
   height: 44px;
   padding: 0 12px;
   background: var(--bg);
