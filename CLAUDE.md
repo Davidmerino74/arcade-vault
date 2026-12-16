@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Arcade Vault: plataforma online para jugar y competir por la puntuación más alta. UI y textos en español.
 
-Implementado (specs en `specs/`): 01 portal visual retro, 02 home, 03 acerca + contacto, 04 integración Supabase, 05 asteroides, 06 leaderboard + tabla `games`, 07 tetris, 08 arkanoid, 09 snake.
+Implementado (specs en `specs/`): 01 portal visual retro, 02 home, 03 acerca + contacto, 04 integración Supabase, 05 asteroides, 06 leaderboard + tabla `games`, 07 tetris, 08 arkanoid, 09 snake, 11 controles táctiles.
 
 ## Comandos
 
@@ -32,7 +32,8 @@ Implementado (specs en `specs/`): 01 portal visual retro, 02 home, 03 acerca + c
 - juegos están reflejados en el fichero references/implemented-games.md para cuando lo necesites consultar.
 - Clientes Supabase (`lib/supabase/`): `server.ts` (cookies, uno por request), `client.ts` (browser), `public.ts` (sin sesión; para funciones `"use cache"`).
 - Datos (`lib/data/games.ts`, `scores.ts`): `"use cache"` + `cacheTag("scores:<gameId>")`. `submitScore` (`app/juegos/[id]/jugar/actions.ts`) invalida con `revalidateTag(tag, { expire: 0 })`.
-- Juegos: motor puro en `lib/games/<juego>.ts`, canvas en `components/games/<juego>-canvas.tsx`, registro en `lib/games/registry.ts` (`GAME_REGISTRY`; contrato `GameHandle`, `GameStats`, `GameCanvasProps`; flags `hud` por juego). `games.playable` (BD) = acepta scores; registry = tiene motor. Ambos deben coincidir.
+- Juegos: motor puro en `lib/games/<juego>.ts`, canvas en `components/games/<juego>-canvas.tsx`, registro en `lib/games/registry.ts` (`GAME_REGISTRY`; contrato `GameHandle`, `GameStats`, `GameCanvasProps`; flags `hud` y botones `touch` por juego). `games.playable` (BD) = acepta scores; registry = tiene motor. Ambos deben coincidir.
+- Táctil (obligatorio en todo juego): `touch` en el registro, `press`/`release` en el motor (misma lógica que el teclado), "TOCA PARA EMPEZAR" con `TOUCH_QUERY` (`lib/games/touch.ts`), botones en `components/games/touch-controls.tsx`. Sin scroll en 375×667 y 667×375.
 - Migraciones `supabase/migrations/`: una por juego nuevo (fila en `games`, política de scores).
 - Contacto: `app/acerca/actions.ts` + `lib/contact.ts` (Resend).
 - `references/` (`started-games/`, `templates/`, `source-assets/`): material de partida/diseño, solo lectura; el hook lo ignora.

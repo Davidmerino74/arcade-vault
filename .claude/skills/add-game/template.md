@@ -26,13 +26,13 @@ Sustituye `{{...}}`. Elimina el bloque "Generalización" si el modo es **solo a�
 - Componente cliente `components/games/{{id}}-canvas.tsx`.
 - HUD React ({{stats}}), modal "FIN DEL JUEGO", "JUGAR DE NUEVO".
 - Pantalla inicial "PULSA ESPACIO" con controles; pausa (botón, `P`/`Esc`, automática).
-- Canvas lógico {{W}}×{{H}} escalado al CRT, HiDPI; aviso "REQUIERE TECLADO" en táctil.
+- Canvas lógico {{W}}×{{H}} escalado al CRT, HiDPI; controles táctiles (`touch`, `press`/`release`) y "TOCA PARA EMPEZAR".
 - Guardado real de puntuaciones (`submitScore`) y top 10 en la pestaña {{TÍTULO}} del Salón.
 
 **Out of scope:**
 
 - {{Auth, `user_id`, anti-trampas, rate limit, moderación}}
-- {{Sonido | controles táctiles | gamepad}}
+- {{Sonido | gestos swipe | gamepad}}
 - {{Mecánicas nuevas, recolorear con tokens neón}}
 - `best`/`plays` calculados; leaderboard en detalle y home.
 - Los demás juegos con arena simulada.
@@ -57,6 +57,8 @@ export type {{X}}Callbacks = {
 };
 export type {{X}}Game = {
   pause(): void; resume(): void; end(): void; restart(): void; destroy(): void;
+  press(code: TouchButton["code"], repeat?: boolean): void;
+  release(code: TouchButton["code"]): void;
 };
 export function create{{X}}(canvas: HTMLCanvasElement, callbacks: {{X}}Callbacks): {{X}}Game;
 ```
@@ -75,7 +77,7 @@ Antes de empezar: leer en `node_modules/next/dist/docs/` lo relativo a Client Co
 4. **Componente.** `components/games/{{id}}-canvas.tsx` con `useEffectEvent`, `destroy()` al desmontar.
 5. **Integración.** Registro/`game-player.tsx`: HUD con `onStats`, PAUSA/FIN/JUGAR DE NUEVO, `over` abre el modal.
 6. **Teclado y pausa.** `P`/`Esc`; `preventDefault` solo en `ready`/`playing`; pausa automática; limpiar teclas.
-7. **Escalado y táctil.** CSS 4:3, HiDPI, aviso táctil.
+7. **Escalado y táctil.** CSS 4:3, HiDPI; `touch` en el registro, `press`/`release` en el motor, textos táctiles. Verificar: partida completa sin teclado.
 8. **Leaderboard.** `submitScore` acepta `{{id}}`; pestaña del Salón con `getTopScores("{{id}}", 10)` en `<Suspense>`.
 9. **Limpieza.** `npm run lint`, `npm run build`.
 
@@ -96,7 +98,7 @@ Antes de empezar: leer en `node_modules/next/dist/docs/` lo relativo a Client Co
 - [ ] "JUGAR DE NUEVO" empieza con stats iniciales.
 - [ ] PAUSA, `P`, `Esc`, cambiar de pestaña y perder foco congelan el juego ("EN PAUSA"); al reanudar no hay salto.
 - [ ] Tras PAUSA/REANUDAR con ratón, Espacio no vuelve a pausar.
-- [ ] Canvas 4:3 sin desbordar el CRT a 1440 px y 375 px; "REQUIERE TECLADO" en emulación táctil.
+- [ ] Canvas 4:3 sin desbordar el CRT a 1440 px y 375 px; en emulación táctil, botones {{lista}}, "TOCA PARA EMPEZAR", partida completa sin teclado y sin scroll en 375×667 y 667×375.
 - [ ] Salir y volver no duplica bucle ni listeners.
 - [ ] El canvas no dibuja puntuación, vidas, nivel ni GAME OVER.
 - [ ] Los demás juegos (incluido Asteroides{{ si no es este}}) se comportan igual que antes.
@@ -105,7 +107,7 @@ Antes de empezar: leer en `node_modules/next/dist/docs/` lo relativo a Client Co
 
 ## Decisions
 
-- **Yes/No:** {{juego nuevo con id propio, aspecto original, solo teclado, HUD/modal React, anónimo con nombre libre, `"use cache"` + `revalidateTag`, insert vía Server Action… con justificación breve.}}
+- **Yes/No:** {{juego nuevo con id propio, aspecto original, teclado + botones táctiles, HUD/modal React, anónimo con nombre libre, `"use cache"` + `revalidateTag`, insert vía Server Action… con justificación breve.}}
 
 ## Risks
 
@@ -128,7 +130,7 @@ Añadir al *Scope*, *Data model* y *Implementation plan* (como pasos G1–G5, an
 
 - **G1. Migración.** `alter table public.games add column playable boolean not null default false;` `update public.games set playable = true where id = 'asteroides';` Reemplazar política `scores_insert_asteroides` por `scores_insert_playable` con `with check (game_id in (select id from public.games where playable))` (el `select` sobre `games` está permitido por su política pública). `npm run db:types`.
 - **G2. Server Action.** `submitScore` valida `gameId` consultando que el juego sea `playable` (o contra el registro), no `=== "asteroides"`.
-- **G3. Registro.** `lib/games/registry.ts` con `id → { Canvas }` y contrato común mínimo (`pause/resume/end/restart/destroy`, `onStats`, `onStatus`).
+- **G3. Registro.** `lib/games/registry.ts` con `id → { Canvas }` y contrato común mínimo (`pause/resume/end/restart/destroy/press/release`, `touch`, `onStats`, `onStatus`).
 - **G4. Reproductor.** `components/game-player.tsx`: sustituir `isAsteroids` y el import directo por lookup en el registro; la arena simulada queda para ids sin entrada.
 - **G5. Salón.** `components/asteroids-board.tsx` → `components/score-board.tsx` (prop `gameId`); `app/salon/page.tsx` construye `realBoards: Record<id, ReactNode>` para los juegos `playable`; `components/hall-of-fame.tsx` recibe `realBoards` en lugar de `REAL_GAME_ID`/`realBoard`.
 ```
