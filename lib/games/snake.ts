@@ -1,5 +1,6 @@
 // Motor de Snake creado desde cero. Sin React ni DOM propio: recibe el canvas
 // y expone un contrato mínimo. Rejilla 20×15 de 32 px, muros letales, sin vidas.
+import { TOUCH_QUERY } from "./touch";
 import type { GameHandle } from "./registry";
 import { DEFAULT_SKIN, type SkinId } from "./skins";
 import { SNAKE_PALETTES } from "./snake-skins";
@@ -342,6 +343,7 @@ export function createSnake(
     ctx.strokeRect(1, 1, W - 2, H - 2);
     ctx.shadowBlur = 0;
   }
+  const touchInput = window.matchMedia(TOUCH_QUERY);
   function drawReadyScreen() {
     ctx.fillStyle = palette.overlay;
     ctx.fillRect(0, 0, W, H);
@@ -349,9 +351,14 @@ export function createSnake(
     ctx.textBaseline = "middle";
     ctx.fillStyle = palette.title;
     ctx.font = "bold 40px monospace";
-    ctx.fillText("PULSA ESPACIO", W / 2, H / 2 - 10);
+    ctx.fillText(
+      touchInput.matches ? "TOCA PARA EMPEZAR" : "PULSA ESPACIO",
+      W / 2,
+      H / 2 - 10,
+    );
     ctx.font = "16px monospace";
     ctx.fillStyle = palette.hint;
+    if (touchInput.matches) return;
     ctx.fillText("← ↑ → ↓  /  W A S D  MOVER", W / 2, H / 2 + 44);
     ctx.fillText("P / ESC  PAUSA", W / 2, H / 2 + 72);
   }

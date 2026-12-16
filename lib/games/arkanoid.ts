@@ -1,5 +1,6 @@
 // Motor de Arkanoid portado de references/started-games/04-arkanoid/game.js.
 // Sin React ni DOM propio: recibe el canvas y expone un contrato mínimo.
+import { TOUCH_QUERY } from "./touch";
 import type { GameHandle } from "./registry";
 import {
   EXPLOSION_DURATION,
@@ -329,6 +330,7 @@ export function createArkanoid(
     sprite(SPRITES.paddle, paddle.x, paddle.y, paddle.w, paddle.h);
     sprite(SPRITES.ball, ball.x, ball.y, ball.w, ball.h);
   }
+  const touchInput = window.matchMedia(TOUCH_QUERY);
   function drawReadyScreen() {
     ctx.fillStyle = palette.overlay;
     ctx.fillRect(0, 0, W, H);
@@ -337,12 +339,17 @@ export function createArkanoid(
     ctx.fillStyle = palette.title;
     ctx.font = "bold 46px monospace";
     ctx.fillText(
-      sheetReady ? "PULSA ESPACIO" : "CARGANDO...",
+      !sheetReady
+        ? "CARGANDO..."
+        : touchInput.matches
+          ? "TOCA PARA EMPEZAR"
+          : "PULSA ESPACIO",
       W / 2,
       H / 2 + 20,
     );
     ctx.font = "18px monospace";
     ctx.fillStyle = palette.hint;
+    if (touchInput.matches) return;
     ctx.fillText("← →  /  RATÓN  MOVER PALETA", W / 2, H / 2 + 80);
     ctx.fillText("P / ESC  PAUSA", W / 2, H / 2 + 112);
   }

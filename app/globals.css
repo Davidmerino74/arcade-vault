@@ -1135,32 +1135,6 @@ a {
   height: 100%;
   object-fit: contain;
 }
-.asteroids-touch-notice,
-.tetris-touch-notice,
-.arkanoid-touch-notice,
-.snake-touch-notice {
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  text-align: center;
-  background: rgba(0, 0, 0, 0.75);
-  font-family: var(--pixel);
-  font-size: 14px;
-  color: var(--yellow);
-  text-shadow: 0 0 6px rgba(245, 255, 0, 0.5);
-}
-@media (hover: none) and (pointer: coarse) {
-  .asteroids-touch-notice,
-  .tetris-touch-notice,
-  .arkanoid-touch-notice,
-  .snake-touch-notice {
-    display: flex;
-  }
-}
 /* controles táctiles: cruceta cian a la izquierda, botones de recreativa a la derecha */
 .touch-controls {
   display: none;

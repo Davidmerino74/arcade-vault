@@ -25,13 +25,6 @@ export function SnakeCanvas({ gameRef, onStats, onStatus }: GameCanvasProps) {
     };
   }, [gameRef]);
   return (
-    <>
-      <canvas
-        ref={canvasRef}
-        className="snake-canvas"
-        aria-label="Juego Snake"
-      />
-      <div className="snake-touch-notice">REQUIERE TECLADO</div>
-    </>
+    <canvas ref={canvasRef} className="snake-canvas" aria-label="Juego Snake" />
   );
 }

@@ -1,5 +1,6 @@
 // Motor de Asteroids. Sin React: canvas, bucle, teclado y callbacks.
 // Portado de references/started-games/02-asteroids/game.js.
+import { TOUCH_QUERY } from "./touch";
 import type { GameHandle } from "./registry";
 import { ASTEROIDS_PALETTES, type AsteroidsPalette } from "./asteroids-skins";
 import { DEFAULT_SKIN } from "./skins";
@@ -541,6 +542,7 @@ export function createAsteroids(
     // Nivel completado
     if (asteroids.length === 0) nextLevel();
   }
+  const touchInput = window.matchMedia(TOUCH_QUERY);
   function drawReadyScreen() {
     ctx.fillStyle = palette.overlay;
     ctx.fillRect(0, 0, W, H);
@@ -548,9 +550,14 @@ export function createAsteroids(
     ctx.textBaseline = "middle";
     ctx.fillStyle = palette.title;
     ctx.font = "bold 46px monospace";
-    ctx.fillText("PULSA ESPACIO", W / 2, H / 2 - 40);
+    ctx.fillText(
+      touchInput.matches ? "TOCA PARA EMPEZAR" : "PULSA ESPACIO",
+      W / 2,
+      H / 2 - 40,
+    );
     ctx.font = "18px monospace";
     ctx.fillStyle = palette.hint;
+    if (touchInput.matches) return;
     ctx.fillText("← →  ROTAR     ↑  PROPULSAR", W / 2, H / 2 + 20);
     ctx.fillText("ESPACIO  DISPARAR     P / ESC  PAUSA", W / 2, H / 2 + 52);
   }

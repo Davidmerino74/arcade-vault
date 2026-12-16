@@ -28,13 +28,10 @@ export function TetrisCanvas({ gameRef, onStats, onStatus }: GameCanvasProps) {
   }, [gameRef]);
 
   return (
-    <>
-      <canvas
-        ref={canvasRef}
-        className="tetris-canvas"
-        aria-label="Juego Tetris"
-      />
-      <div className="tetris-touch-notice">REQUIERE TECLADO</div>
-    </>
+    <canvas
+      ref={canvasRef}
+      className="tetris-canvas"
+      aria-label="Juego Tetris"
+    />
   );
 }

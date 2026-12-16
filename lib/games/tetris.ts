@@ -1,5 +1,6 @@
 // Motor de Tetris. Sin React: canvas, bucle, teclado y callbacks.
 // Portado de references/started-games/03-tetris/game.js.
+import { TOUCH_QUERY } from "./touch";
 import type { GameHandle } from "./registry";
 export type TetrisStatus = "ready" | "playing" | "paused" | "over";
 export type TetrisStats = {
@@ -395,6 +396,7 @@ export function createTetris(
         drawBlock(offX + c, offY + r, shape[r][c]);
     ctx.restore();
   }
+  const touchInput = window.matchMedia(TOUCH_QUERY);
   function drawReadyScreen() {
     ctx.fillStyle = "rgba(0,0,0,0.6)";
     ctx.fillRect(0, 0, W, H);
@@ -402,9 +404,14 @@ export function createTetris(
     ctx.textBaseline = "middle";
     ctx.fillStyle = "#fff";
     ctx.font = "bold 46px monospace";
-    ctx.fillText("PULSA ESPACIO", W / 2, H / 2 - 50);
+    ctx.fillText(
+      touchInput.matches ? "TOCA PARA EMPEZAR" : "PULSA ESPACIO",
+      W / 2,
+      H / 2 - 50,
+    );
     ctx.font = "18px monospace";
     ctx.fillStyle = "rgba(255,255,255,0.65)";
+    if (touchInput.matches) return;
     ctx.fillText("← →  MOVER     ↑ / X  ROTAR", W / 2, H / 2 + 10);
     ctx.fillText("↓  BAJAR     ESPACIO  CAÍDA RÁPIDA", W / 2, H / 2 + 42);
     ctx.fillText("P / ESC  PAUSA", W / 2, H / 2 + 74);

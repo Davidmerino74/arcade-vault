@@ -163,7 +163,15 @@ export function GamePlayer({ id, title }: { id: string; title: string }) {
         </div>
       </div>
       <div className="crt">
-        <div className="crt-screen">
+        <div
+          className="crt-screen"
+          // Tocar la pantalla en "ready" equivale a Espacio.
+          onPointerUp={(e) => {
+            if (status !== "ready" || e.pointerType === "mouse") return;
+            gameRef.current?.press("Space");
+            gameRef.current?.release("Space");
+          }}
+        >
           {entry ? (
             <entry.Canvas
               gameRef={gameRef}
