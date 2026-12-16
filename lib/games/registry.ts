@@ -14,13 +14,20 @@ export type GameStats = {
   length?: number;
 };
 export type GameStatus = "ready" | "playing" | "paused" | "over";
+type TouchArrow = "ArrowLeft" | "ArrowRight" | "ArrowUp" | "ArrowDown";
+// El gamepad dibuja siempre cruceta, B y A; aquí van solo los botones en uso.
 export type TouchButton = {
-  code: "ArrowLeft" | "ArrowRight" | "ArrowUp" | "ArrowDown" | "Space";
-  label: string; // texto visible
   ariaLabel: string;
-  zone: "pad" | "action"; // pad = izquierda, action = derecha
   repeat?: boolean; // repite mientras se mantiene
-};
+} & (
+  | { zone: "pad"; code: TouchArrow } // cruceta
+  | {
+      zone: "action";
+      slot: "a" | "b"; // a = magenta (derecha), b = cian
+      label: string; // rótulo bajo el botón
+      code: TouchArrow | "Space";
+    }
+);
 export type GameHandle = {
   press(code: TouchButton["code"], repeat?: boolean): void;
   release(code: TouchButton["code"]): void;
@@ -43,25 +50,35 @@ export type GameEntry = {
   skins?: boolean; // muestra el selector de skins
   touch: readonly TouchButton[]; // botones en pantalla (táctil)
 };
-const LEFT: TouchButton = {
+const LEFT = {
   code: "ArrowLeft",
-  label: "◀",
   ariaLabel: "Izquierda",
   zone: "pad",
-};
-const RIGHT: TouchButton = {
+} satisfies TouchButton;
+const RIGHT = {
   code: "ArrowRight",
-  label: "▶",
   ariaLabel: "Derecha",
   zone: "pad",
-};
+} satisfies TouchButton;
 export const GAME_REGISTRY: Record<string, GameEntry> = {
   asteroides: {
     touch: [
       { ...LEFT, ariaLabel: "Girar a la izquierda" },
       { ...RIGHT, ariaLabel: "Girar a la derecha" },
-      { code: "ArrowUp", label: "▲", ariaLabel: "Empuje", zone: "action" },
-      { code: "Space", label: "FUEGO", ariaLabel: "Disparar", zone: "action" },
+      {
+        code: "ArrowUp",
+        label: "EMPUJE",
+        ariaLabel: "Empuje",
+        zone: "action",
+        slot: "b",
+      },
+      {
+        code: "Space",
+        label: "FUEGO",
+        ariaLabel: "Disparar",
+        zone: "action",
+        slot: "a",
+      },
     ],
     Canvas: AsteroidsCanvas,
     hud: { lives: true, lines: false },
@@ -74,17 +91,23 @@ export const GAME_REGISTRY: Record<string, GameEntry> = {
       { ...RIGHT, repeat: true },
       {
         code: "ArrowDown",
-        label: "▼",
         ariaLabel: "Bajar",
         zone: "pad",
         repeat: true,
       },
-      { code: "ArrowUp", label: "GIRAR", ariaLabel: "Girar", zone: "action" },
+      {
+        code: "ArrowUp",
+        label: "GIRAR",
+        ariaLabel: "Girar",
+        zone: "action",
+        slot: "a",
+      },
       {
         code: "Space",
         label: "CAÍDA",
         ariaLabel: "Caída rápida",
         zone: "action",
+        slot: "b",
       },
     ],
     Canvas: TetrisCanvas,
@@ -101,8 +124,8 @@ export const GAME_REGISTRY: Record<string, GameEntry> = {
   snake: {
     touch: [
       LEFT,
-      { code: "ArrowUp", label: "▲", ariaLabel: "Arriba", zone: "pad" },
-      { code: "ArrowDown", label: "▼", ariaLabel: "Abajo", zone: "pad" },
+      { code: "ArrowUp", ariaLabel: "Arriba", zone: "pad" },
+      { code: "ArrowDown", ariaLabel: "Abajo", zone: "pad" },
       RIGHT,
     ],
     Canvas: SnakeCanvas,

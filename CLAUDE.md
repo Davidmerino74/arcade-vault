@@ -33,7 +33,7 @@ Implementado (specs en `specs/`): 01 portal visual retro, 02 home, 03 acerca + c
 - Clientes Supabase (`lib/supabase/`): `server.ts` (cookies, uno por request), `client.ts` (browser), `public.ts` (sin sesión; para funciones `"use cache"`).
 - Datos (`lib/data/games.ts`, `scores.ts`): `"use cache"` + `cacheTag("scores:<gameId>")`. `submitScore` (`app/juegos/[id]/jugar/actions.ts`) invalida con `revalidateTag(tag, { expire: 0 })`.
 - Juegos: motor puro en `lib/games/<juego>.ts`, canvas en `components/games/<juego>-canvas.tsx`, registro en `lib/games/registry.ts` (`GAME_REGISTRY`; contrato `GameHandle`, `GameStats`, `GameCanvasProps`; flags `hud` y botones `touch` por juego). `games.playable` (BD) = acepta scores; registry = tiene motor. Ambos deben coincidir.
-- Táctil (obligatorio en todo juego): `touch` en el registro, `press`/`release` en el motor (misma lógica que el teclado), "TOCA PARA EMPEZAR" con `TOUCH_QUERY` (`lib/games/touch.ts`), botones en `components/games/touch-controls.tsx`. Sin scroll en 375×667 y 667×375.
+- Táctil (obligatorio en todo juego): `touch` en el registro, `press`/`release` en el motor (misma lógica que el teclado), "TOCA PARA EMPEZAR" con `TOUCH_QUERY` (`lib/games/touch.ts`), gamepad (cruceta + A/B, SPEC 12) en `components/games/touch-controls.tsx`. Sin scroll en 375×667 y 667×375.
 - Migraciones `supabase/migrations/`: una por juego nuevo (fila en `games`, política de scores).
 - Contacto: `app/acerca/actions.ts` + `lib/contact.ts` (Resend).
 - `references/` (`started-games/`, `templates/`, `source-assets/`): material de partida/diseño, solo lectura; el hook lo ignora.

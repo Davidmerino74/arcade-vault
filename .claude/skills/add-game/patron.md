@@ -67,7 +67,7 @@ Componente canvas: `useEffect` crea el motor, `useEffectEvent` para callbacks (s
 
 ## Controles táctiles (SPEC 11, obligatorios)
 
-- `GameEntry.touch: readonly TouchButton[]` en `lib/games/registry.ts`: `code`, `label`, `ariaLabel`, `zone` (`pad` = dirección, `action` = acciones), `repeat?` (repite al mantener). Los pinta `components/games/touch-controls.tsx`; no se crean botones propios por juego.
+- `GameEntry.touch: readonly TouchButton[]` en `lib/games/registry.ts`: `code`, `ariaLabel`, `zone` (`pad` = cruceta, solo flechas; `action` = botones, con `slot` `a`/`b` y `label` como rótulo), `repeat?` (repite al mantener). Máximo dos acciones: A (magenta, principal) y B (cian). `components/games/touch-controls.tsx` pinta siempre el gamepad completo (SPEC 12) y apaga lo no listado; no se crean botones propios por juego.
 - `XGame` es alias de `GameHandle`. Teclado y `press`/`release` comparten `handlePress`/`handleRelease`; `press` solo actúa en `ready`/`playing`; `preventDefault` se queda en el listener DOM. Sin `KeyboardEvent` sintéticos.
 - Inicio: tocar el canvas en `ready` equivale a `Space` (ya lo hace `game-player.tsx`). Con `matchMedia(TOUCH_QUERY)` (`lib/games/touch.ts`) el canvas dibuja "TOCA PARA EMPEZAR" y omite la ayuda de teclado.
 - Si hay puntero sobre el canvas: Pointer Events (`pointerdown`/`pointermove`, no `mouse*`) y `touch-action: none`.

@@ -26,7 +26,7 @@ Sustituye `{{...}}`. Elimina el bloque "Generalización" si el modo es **solo a�
 - Componente cliente `components/games/{{id}}-canvas.tsx`.
 - HUD React ({{stats}}), modal "FIN DEL JUEGO", "JUGAR DE NUEVO".
 - Pantalla inicial "PULSA ESPACIO" con controles; pausa (botón, `P`/`Esc`, automática).
-- Canvas lógico {{W}}×{{H}} escalado al CRT, HiDPI; controles táctiles (`touch`, `press`/`release`) y "TOCA PARA EMPEZAR".
+- Canvas lógico {{W}}×{{H}} escalado al CRT, HiDPI; controles táctiles en el gamepad (`touch` con `slot` A/B, `press`/`release`) y "TOCA PARA EMPEZAR".
 - Guardado real de puntuaciones (`submitScore`) y top 10 en la pestaña {{TÍTULO}} del Salón.
 
 **Out of scope:**
@@ -77,7 +77,7 @@ Antes de empezar: leer en `node_modules/next/dist/docs/` lo relativo a Client Co
 4. **Componente.** `components/games/{{id}}-canvas.tsx` con `useEffectEvent`, `destroy()` al desmontar.
 5. **Integración.** Registro/`game-player.tsx`: HUD con `onStats`, PAUSA/FIN/JUGAR DE NUEVO, `over` abre el modal.
 6. **Teclado y pausa.** `P`/`Esc`; `preventDefault` solo en `ready`/`playing`; pausa automática; limpiar teclas.
-7. **Escalado y táctil.** CSS 4:3, HiDPI; `touch` en el registro, `press`/`release` en el motor, textos táctiles. Verificar: partida completa sin teclado.
+7. **Escalado y táctil.** CSS 4:3, HiDPI; `touch` en el registro (cruceta y A/B), `press`/`release` en el motor, textos táctiles. Verificar: partida completa sin teclado.
 8. **Leaderboard.** `submitScore` acepta `{{id}}`; pestaña del Salón con `getTopScores("{{id}}", 10)` en `<Suspense>`.
 9. **Limpieza.** `npm run lint`, `npm run build`.
 

@@ -59,7 +59,7 @@ Todo el portal:
 - Navegación, formularios y tablas alcanzables y usables.
 - En escritorio, igual que antes.
 
-Pantallas de juego, además: los criterios de aceptación de SPEC 11 (sin scroll en 375×667 y 667×375; HUD, canvas 4:3 y controles enteros; botones ≥ 56×56 px separados ≥ 8 px; exactamente los botones de `touch`; "TOCA PARA EMPEZAR"; sin botones táctiles en escritorio; modal de fin de juego alcanzable).
+Pantallas de juego, además: los criterios de aceptación de SPEC 11 (sin scroll en 375×667 y 667×375; HUD, canvas 4:3 y controles enteros; según SPEC 12, que prevalece en el gamepad: completo en los 4 juegos, activos exactamente los de `touch` y el resto apagados, cruceta con área pulsable 56×56 sin solaparse, A/B ≥ 64 px; "TOCA PARA EMPEZAR"; sin botones táctiles en escritorio; modal de fin de juego alcanzable).
 
 ## Proceso
 
