@@ -1,6 +1,6 @@
 # SPEC 11 — Controles táctiles y juego en móvil
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 05, SPEC 06, SPEC 07, SPEC 08, SPEC 09
 > **Date:** 2026-12-16
 > **Objective:** Hacer jugables ASTEROIDES, TETRIS, ARKANOID y SNAKE en pantallas táctiles, en vertical y horizontal, con botones en pantalla y sin cambiar la experiencia de escritorio.
