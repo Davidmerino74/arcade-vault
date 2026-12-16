@@ -5,6 +5,7 @@ import { submitScore } from "@/app/juegos/[id]/jugar/actions";
 import { SkinPicker } from "@/components/games/skin-picker";
 import { TouchControls } from "@/components/games/touch-controls";
 import { useSkin } from "@/components/games/use-skin";
+import { TOUCH_QUERY } from "@/lib/games/touch";
 import {
   GAME_REGISTRY,
   type GameHandle,
@@ -114,7 +115,14 @@ export function GamePlayer({ id, title }: { id: string; title: string }) {
     setSimOver(false);
   };
   return (
-    <div className="av-player fade-in">
+    <div
+      className="av-player fade-in"
+      // La pulsación larga no abre el menú en táctil (salvo en el nombre).
+      onContextMenu={(e) => {
+        if (e.target instanceof HTMLInputElement) return;
+        if (window.matchMedia(TOUCH_QUERY).matches) e.preventDefault();
+      }}
+    >
       <div className="player-hud">
         <div className="hud-stats">
           <div className="hud-stat">

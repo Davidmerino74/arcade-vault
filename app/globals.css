@@ -1164,8 +1164,6 @@ a {
     justify-content: space-between;
     gap: 12px;
     margin-top: 18px;
-    touch-action: none;
-    user-select: none;
   }
 }
 .touch-pad {
@@ -3766,6 +3764,28 @@ a {
   }
 }
 
+/* Gestos del navegador: sin zoom, scroll, selección ni menú al jugar. */
+@media (hover: none) and (pointer: coarse) {
+  .av-player {
+    touch-action: manipulation; /* sin zoom por doble toque */
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .av-player input {
+    user-select: text;
+    -webkit-user-select: text;
+    -webkit-touch-callout: default;
+  }
+  .crt,
+  .touch-controls,
+  .touch-pad,
+  .touch-action {
+    touch-action: none;
+  }
+}
+
 /* Vertical: controles debajo del canvas. */
 @media (hover: none) and (pointer: coarse) and (orientation: portrait) {
   body:has(.av-player:not([style*="display: none"])) .av-nav {
@@ -3839,11 +3859,6 @@ a {
   /* Los dos grupos pasan a ser celdas de la rejilla. */
   .touch-controls {
     display: contents;
-  }
-  .touch-pad,
-  .touch-action {
-    touch-action: none;
-    user-select: none;
   }
   .touch-pad {
     grid-area: pad;
