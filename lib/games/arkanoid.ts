@@ -215,12 +215,13 @@ export function createArkanoid(
     if (code === "ArrowLeft") keys.ArrowLeft = false;
     if (code === "ArrowRight") keys.ArrowRight = false;
   }
-  function onMouseMove(e: MouseEvent) {
+  // Ratón o dedo: la pala sigue al puntero.
+  function onPointer(e: PointerEvent) {
     if (status !== "playing") return;
     const rect = canvas.getBoundingClientRect();
     if (rect.width === 0) return;
-    const mouseX = ((e.clientX - rect.left) * W) / rect.width;
-    paddle.x = Math.max(0, Math.min(W - paddle.w, mouseX - paddle.w / 2));
+    const pointerX = ((e.clientX - rect.left) * W) / rect.width;
+    paddle.x = Math.max(0, Math.min(W - paddle.w, pointerX - paddle.w / 2));
   }
   // Pausa automática. No se reanuda sola.
   function onBlur() {
@@ -439,7 +440,8 @@ export function createArkanoid(
   window.addEventListener("keyup", onKeyUp);
   window.addEventListener("blur", onBlur);
   document.addEventListener("visibilitychange", onVisibilityChange);
-  canvas.addEventListener("mousemove", onMouseMove);
+  canvas.addEventListener("pointerdown", onPointer);
+  canvas.addEventListener("pointermove", onPointer);
   initGame();
   emitStats();
   callbacks.onStatus(status);
@@ -479,7 +481,8 @@ export function createArkanoid(
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("blur", onBlur);
       document.removeEventListener("visibilitychange", onVisibilityChange);
-      canvas.removeEventListener("mousemove", onMouseMove);
+      canvas.removeEventListener("pointerdown", onPointer);
+      canvas.removeEventListener("pointermove", onPointer);
     },
   };
 }

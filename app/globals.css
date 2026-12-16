@@ -1144,6 +1144,10 @@ a {
   height: 100%;
   object-fit: contain;
 }
+/* arrastrar la pala no desplaza la página */
+.arkanoid-canvas {
+  touch-action: none;
+}
 /* controles táctiles: cruceta cian a la izquierda, botones de recreativa a la derecha */
 .touch-controls {
   display: none;
