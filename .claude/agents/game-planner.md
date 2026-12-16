@@ -1,6 +1,6 @@
 ---
 name: game-planner
-description: Planifica y decide qué juego nuevo encaja en Arcade Vault. Úsalo cuando se pida sugerir, elegir o planificar el próximo juego. Recuerda sugerencias previas y mantiene references/game-suggestions-todo.md.
+description: Planifica EL JUEGO QUE SE TE VA A PROVEER QUE ES EL QUE QUEREMOS IMPLEMENTAR. Úsalo cuando se pida sugerir, elegir o planificar el próximo juego. Recuerda sugerencias previas y mantiene references/game-suggestions-todo.md. DEFINE ANTES DE ESCRIBIR
 tools: Read, Glob, Grep, Write, Edit
 model: inherit
 memory: project

@@ -44,6 +44,7 @@ Spec Driven Design (skills de `Klerith/fernando-skills`, ver `skills-lock.json`)
 - `/spec` → crea `specs/NN-slug.md`. `/spec-impl` → implementa por pasos. Config en `specs/.spec-config.yml` (`AutoCreateBranch: true`, `AutoCommitSteps: false`).
 - `/add-game <carpeta de references/started-games o descripción>` → genera la spec de un juego nuevo (motor + HUD + leaderboard, patrón SPEC 05/06; ver `.claude/skills/add-game/patron.md`). Después implementar con `/spec-impl`.
 - Agente `game-planner` (`.claude/agents/`) → decide qué juego nuevo encaja; memoria propia (`memory: project`) + To Do en `references/game-suggestions-todo.md` (única excepción escribible en `references/`). Flujo: `game-planner` → `/add-game` → `/spec-impl`.
+- Agente `game-jam` (`.claude/agents/`) → recibe un tema e inventa 1 juego; escribe 2–3 specs variantes + README en `specs/game-jam/<id>/` (solo ahí). Elegir una, copiarla a `specs/NN-juego-<id>.md` y `/spec-impl`.
 - Usa siempre `/frontend-design` para diseñar interfaz de usuario.
 
 ## Tooling Claude
