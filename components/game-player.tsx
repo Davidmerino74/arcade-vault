@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { submitScore } from "@/app/juegos/[id]/jugar/actions";
+import { SkinPicker } from "@/components/games/skin-picker";
+import { useSkin } from "@/components/games/use-skin";
 import {
   GAME_REGISTRY,
   type GameHandle,
@@ -35,6 +37,12 @@ export function GamePlayer({ id, title }: { id: string; title: string }) {
     entry?.initial ?? { score: 0, level: 1 },
   );
   const [status, setStatus] = useState<GameStatus>("ready");
+  const [skin, setSkin] = useSkin();
+
+  // Los efectos del canvas van antes: aquí el motor ya existe.
+  useEffect(() => {
+    gameRef.current?.setSkin?.(skin);
+  }, [skin, entry]);
 
   const [name, setName] = useState("INVITADO");
   const [saved, setSaved] = useState(false);
@@ -158,18 +166,10 @@ export function GamePlayer({ id, title }: { id: string; title: string }) {
           </div>
         </div>
         <div className="hud-actions">
-          <button
-            type="button"
-            className="btn yellow"
-            onClick={togglePause}
-          >
+          <button type="button" className="btn yellow" onClick={togglePause}>
             {paused ? "REANUDAR" : "PAUSA"}
           </button>
-          <button
-            type="button"
-            className="btn magenta"
-            onClick={finish}
-          >
+          <button type="button" className="btn magenta" onClick={finish}>
             FIN
           </button>
           <Link href={`/juegos/${id}`} className="btn ghost">
@@ -226,6 +226,8 @@ export function GamePlayer({ id, title }: { id: string; title: string }) {
         </div>
       </div>
 
+      {entry?.skins && <SkinPicker skin={skin} onSelect={setSkin} />}
+
       {over && (
         <div className="modal-bd">
           <div className="modal">
@@ -238,9 +240,7 @@ export function GamePlayer({ id, title }: { id: string; title: string }) {
                   value={name}
                   onChange={(e) => {
                     setName(
-                      e.target.value
-                        .toUpperCase()
-                        .slice(0, isReal ? 12 : 10),
+                      e.target.value.toUpperCase().slice(0, isReal ? 12 : 10),
                     );
                     setSaveError(null);
                   }}

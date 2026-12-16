@@ -1657,11 +1657,14 @@ a { color: inherit; text-decoration: none; }
 .gp-themer .swatch .dot {
   width: 10px; height: 10px; border-radius: 50%;
 }
+.gp-themer .swatch.clasico .dot { background: var(--ink); }
+.gp-themer .swatch.retro .dot { background: #ffb000; border-radius: 0; }
 .gp-themer .swatch.neon .dot { background: var(--cyan); box-shadow: 0 0 6px var(--cyan); }
 .gp-themer .swatch.vapor .dot { background: var(--magenta); box-shadow: 0 0 6px var(--magenta); }
 .gp-themer .swatch.cabinet .dot { background: var(--yellow); box-shadow: 0 0 6px var(--yellow); }
 .gp-themer .swatch:hover { color: var(--ink); }
 .gp-themer .swatch.active { color: var(--ink); border-color: currentColor; }
+.gp-themer .swatch.retro.active { color: #ffb000; }
 .gp-themer .swatch.neon.active { color: var(--cyan); box-shadow: 0 0 8px rgba(0,245,255,0.3); }
 .gp-themer .swatch.vapor.active { color: var(--magenta); box-shadow: 0 0 8px rgba(255,0,110,0.3); }
 .gp-themer .swatch.cabinet.active { color: var(--yellow); box-shadow: 0 0 8px rgba(245,255,0,0.3); }

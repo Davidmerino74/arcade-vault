@@ -1,6 +1,8 @@
 // Motor de Snake creado desde cero. Sin React ni DOM propio: recibe el canvas
 // y expone un contrato mínimo. Rejilla 20×15 de 32 px, muros letales, sin vidas.
-import { FRUITS, FRUITS_SRC } from "./snake-sprites";
+import { DEFAULT_SKIN, type SkinId } from "./skins";
+import { SNAKE_PALETTES } from "./snake-skins";
+import { FRUITS, FRUITS_SRC, tintSprite } from "./snake-sprites";
 export type SnakeStatus = "ready" | "playing" | "paused" | "over";
 export type SnakeStats = {
   score: number;
@@ -17,6 +19,7 @@ export type SnakeGame = {
   end(): void; // botón FIN: fuerza "over"
   restart(): void; // partida nueva, directa a "playing"
   destroy(): void; // cancela rAF y quita listeners y observers
+  setSkin?(skin: SkinId): void; // en caliente, sin reiniciar la partida
 };
 const COLS = 20;
 const ROWS = 15;
@@ -48,7 +51,6 @@ const DIRECTION_KEYS: Record<string, Direction> = {
   ArrowDown: DOWN,
   KeyS: DOWN,
 };
-const FALLBACK_COLORS = ["#ff4fa3", "#ffd54f", "#e040fb", "#ff7700"];
 function sameDirection(a: Direction, b: Direction) {
   return a.dx === b.dx && a.dy === b.dy;
 }
@@ -62,6 +64,10 @@ export function createSnake(
   const context = canvas.getContext("2d");
   if (!context) throw new Error("Canvas 2D no disponible");
   const ctx: CanvasRenderingContext2D = context;
+  let skin: SkinId = DEFAULT_SKIN;
+  let palette = SNAKE_PALETTES[skin];
+  // Frutas teñidas, generadas una vez por skin y recorte.
+  const tinted = new Map<string, ReturnType<typeof tintSprite>>();
   // Spritesheet por instancia. Si no carga, las frutas se dibujan como círculos.
   const sheet = new Image();
   let sheetReady = false;
@@ -206,7 +212,6 @@ export function createSnake(
       (code === "Space" || code in DIRECTION_KEYS)
     );
   }
-
   function onKeyDown(e: KeyboardEvent) {
     if (e.code === "KeyP" || e.code === "Escape") {
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -230,32 +235,50 @@ export function createSnake(
     const dir = DIRECTION_KEYS[e.code];
     if (dir) enqueueTurn(dir);
   }
-
   function onKeyUp(e: KeyboardEvent) {
     // Firefox activa los botones en keyup.
     if (capturesKey(e.code)) e.preventDefault();
   }
-
   // Pausa automática. No se reanuda sola.
   function onBlur() {
     pause();
   }
-
   function onVisibilityChange() {
     if (document.hidden) onBlur();
   }
-
+  // shadowBlur no sigue la transformación: se escala a px del bitmap.
+  function setGlow(color: string) {
+    ctx.shadowColor = color;
+    ctx.shadowBlur = palette.glow * (canvas.width / W);
+  }
   function drawFruit() {
     const cx = fruit.x * CELL + CELL / 2;
     const cy = fruit.y * CELL + CELL / 2;
+    const style = palette.fruit;
     if (sheetReady) {
       const s = FRUITS[fruitSprite];
       const h = FRUIT_HEIGHT;
       const w = (s.w * h) / s.h; // conserva la proporción
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(sheet, s.x, s.y, s.w, s.h, cx - w / 2, cy - h / 2, w, h);
+      if (style.kind === "original") {
+        ctx.drawImage(sheet, s.x, s.y, s.w, s.h, cx - w / 2, cy - h / 2, w, h);
+        return;
+      }
+      const key = `${skin}:${fruitSprite}`;
+      let variant = tinted.get(key);
+      if (!variant) {
+        variant = tintSprite(sheet, s, style);
+        tinted.set(key, variant);
+      }
+      const scale = h / s.h;
+      const dw = variant.canvas.width * scale;
+      const dh = variant.canvas.height * scale;
+      if (style.kind === "outline") setGlow(style.color);
+      ctx.drawImage(variant.canvas, cx - dw / 2, cy - dh / 2, dw, dh);
+      ctx.shadowBlur = 0;
     } else if (sheetFailed) {
-      ctx.fillStyle = FALLBACK_COLORS[fruitSprite % FALLBACK_COLORS.length];
+      const colors = palette.fruitFallback;
+      ctx.fillStyle = colors[fruitSprite % colors.length];
       ctx.beginPath();
       ctx.arc(cx, cy, CELL * 0.35, 0, Math.PI * 2);
       ctx.fill();
@@ -263,54 +286,90 @@ export function createSnake(
   }
   function drawSnake() {
     const inset = 2;
-    for (let i = snake.length - 1; i >= 0; i--) {
+    const size = CELL - inset * 2;
+    const { bodyStroke } = palette;
+    for (let i = snake.length - 1; i >= 1; i--) {
       const c = snake[i];
-      ctx.fillStyle = i === 0 ? "#7dffc0" : i % 2 ? "#00ff88" : "#00e07a";
-      ctx.fillRect(
-        c.x * CELL + inset,
-        c.y * CELL + inset,
-        CELL - inset * 2,
-        CELL - inset * 2,
-      );
+      ctx.fillStyle = palette.body[i % 2];
+      ctx.fillRect(c.x * CELL + inset, c.y * CELL + inset, size, size);
     }
-    // Ojos en la cabeza, orientados según la última dirección.
+    if (bodyStroke) {
+      // Un solo trazo para todo el cuerpo: el brillo cuesta una pasada.
+      ctx.beginPath();
+      for (let i = 1; i < snake.length; i++) {
+        const c = snake[i];
+        ctx.rect(
+          c.x * CELL + inset + 1,
+          c.y * CELL + inset + 1,
+          size - 2,
+          size - 2,
+        );
+      }
+      ctx.strokeStyle = bodyStroke;
+      ctx.lineWidth = 2;
+      setGlow(bodyStroke);
+      ctx.stroke();
+    }
     const head = snake[0];
+    ctx.fillStyle = palette.head;
+    setGlow(palette.head);
+    ctx.fillRect(head.x * CELL + inset, head.y * CELL + inset, size, size);
+    ctx.shadowBlur = 0;
+    // Ojos en la cabeza, orientados según la última dirección.
     const hx = head.x * CELL + CELL / 2;
     const hy = head.y * CELL + CELL / 2;
     const fx = lastDir.dx * 6; // desplazamiento hacia delante
     const fy = lastDir.dy * 6;
     const sx = Math.abs(lastDir.dy) * 6; // separación lateral
     const sy = Math.abs(lastDir.dx) * 6;
-    ctx.fillStyle = "#0a0a18";
+    ctx.fillStyle = palette.eye;
     for (const sign of [-1, 1]) {
+      const ex = hx + fx + sign * sx;
+      const ey = hy + fy + sign * sy;
+      if (palette.hardEdges) {
+        ctx.fillRect(ex - 3, ey - 3, 6, 6);
+        continue;
+      }
       ctx.beginPath();
-      ctx.arc(hx + fx + sign * sx, hy + fy + sign * sy, 3, 0, Math.PI * 2);
+      ctx.arc(ex, ey, 3, 0, Math.PI * 2);
       ctx.fill();
     }
   }
+  function drawWalls() {
+    if (!palette.wall) return;
+    ctx.strokeStyle = palette.wall;
+    ctx.lineWidth = 2; // cabe en el margen de las celdas del borde
+    ctx.lineJoin = palette.hardEdges ? "miter" : "round";
+    setGlow(palette.wall);
+    ctx.strokeRect(1, 1, W - 2, H - 2);
+    ctx.shadowBlur = 0;
+  }
   function drawReadyScreen() {
-    ctx.fillStyle = "rgba(0,0,0,0.6)";
+    ctx.fillStyle = palette.overlay;
     ctx.fillRect(0, 0, W, H);
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillStyle = "#fff";
+    ctx.fillStyle = palette.title;
     ctx.font = "bold 40px monospace";
     ctx.fillText("PULSA ESPACIO", W / 2, H / 2 - 10);
     ctx.font = "16px monospace";
-    ctx.fillStyle = "rgba(255,255,255,0.65)";
+    ctx.fillStyle = palette.hint;
     ctx.fillText("← ↑ → ↓  /  W A S D  MOVER", W / 2, H / 2 + 44);
     ctx.fillText("P / ESC  PAUSA", W / 2, H / 2 + 72);
   }
   function draw() {
-    ctx.fillStyle = "#05050d";
+    ctx.fillStyle = palette.background;
     ctx.fillRect(0, 0, W, H);
     // Damero sutil.
-    ctx.fillStyle = "rgba(255,255,255,0.035)";
-    for (let y = 0; y < ROWS; y++) {
-      for (let x = 0; x < COLS; x++) {
-        if ((x + y) % 2 === 0) ctx.fillRect(x * CELL, y * CELL, CELL, CELL);
+    if (palette.checker) {
+      ctx.fillStyle = palette.checker;
+      for (let y = 0; y < ROWS; y++) {
+        for (let x = 0; x < COLS; x++) {
+          if ((x + y) % 2 === 0) ctx.fillRect(x * CELL, y * CELL, CELL, CELL);
+        }
       }
     }
+    drawWalls();
     drawFruit();
     drawSnake();
     if (status === "ready") drawReadyScreen();
@@ -344,6 +403,12 @@ export function createSnake(
   return {
     pause,
     resume,
+    setSkin(next) {
+      if (next === skin) return;
+      skin = next;
+      palette = SNAKE_PALETTES[next];
+      draw();
+    },
     end() {
       turnQueue = [];
       setStatus("over");

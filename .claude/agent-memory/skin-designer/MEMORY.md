@@ -1,0 +1,1 @@
+- [Contrato de skins](skins-contrato.md) — infra, setSkin opcional, paletas neon/retro

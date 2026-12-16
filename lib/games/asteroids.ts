@@ -1,5 +1,7 @@
 // Motor de Asteroids. Sin React: canvas, bucle, teclado y callbacks.
 // Portado de references/started-games/02-asteroids/game.js.
+import { ASTEROIDS_PALETTES, type AsteroidsPalette } from "./asteroids-skins";
+import { DEFAULT_SKIN, type SkinId } from "./skins";
 export type AsteroidsStatus = "ready" | "playing" | "paused" | "over";
 export type AsteroidsStats = {
   score: number;
@@ -16,6 +18,7 @@ export type AsteroidsGame = {
   end(): void; // botón FIN: fuerza "over"
   restart(): void; // partida nueva, directa a "playing"
   destroy(): void; // cancela rAF y quita listeners y observers
+  setSkin?(skin: SkinId): void; // en caliente, sin tocar la partida
 };
 const W = 800;
 const H = 600;
@@ -33,6 +36,16 @@ const SPEEDS = [0, 85, 55, 32]; // velocidad base por tamaño
 const POINTS = [0, 100, 50, 20]; // puntos por tamaño
 type Point = { x: number; y: number };
 type Keys = Record<string, boolean>;
+// shadowBlur no sigue la transformación del canvas: se escala a mano.
+function glow(
+  ctx: CanvasRenderingContext2D,
+  palette: AsteroidsPalette,
+  color: string,
+) {
+  if (!palette.glow) return;
+  ctx.shadowColor = color;
+  ctx.shadowBlur = palette.glow * ctx.getTransform().a;
+}
 const wrap = (v: number, max: number) => ((v % max) + max) % max;
 const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 const rand = (min: number, max: number) => min + Math.random() * (max - min);
@@ -58,11 +71,16 @@ class Bullet {
     this.ttl -= dt;
     if (this.ttl <= 0) this.dead = true;
   }
-  draw(ctx: CanvasRenderingContext2D) {
-    ctx.fillStyle = "#fff";
+  draw(ctx: CanvasRenderingContext2D, palette: AsteroidsPalette) {
+    ctx.save();
+    ctx.fillStyle = palette.bullet;
+    glow(ctx, palette, palette.bullet);
     ctx.beginPath();
-    ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+    const r = this.radius;
+    if (palette.hardEdges) ctx.rect(this.x - r, this.y - r, r * 2, r * 2);
+    else ctx.arc(this.x, this.y, r, 0, Math.PI * 2);
     ctx.fill();
+    ctx.restore();
   }
 }
 class Asteroid {
@@ -105,13 +123,14 @@ class Asteroid {
       new Asteroid(this.x, this.y, this.size - 1),
     ];
   }
-  draw(ctx: CanvasRenderingContext2D) {
+  draw(ctx: CanvasRenderingContext2D, palette: AsteroidsPalette) {
     ctx.save();
+    glow(ctx, palette, palette.asteroid);
     ctx.translate(this.x, this.y);
     ctx.rotate(this.rot);
-    ctx.strokeStyle = "#fff";
-    ctx.lineWidth = 1.5;
-    ctx.lineJoin = "round";
+    ctx.strokeStyle = palette.asteroid;
+    ctx.lineWidth = 1.5 * palette.lineScale;
+    ctx.lineJoin = palette.hardEdges ? "miter" : "round";
     ctx.beginPath();
     ctx.moveTo(this.verts[0][0], this.verts[0][1]);
     for (let i = 1; i < this.verts.length; i++)
@@ -142,23 +161,26 @@ class PowerUp {
     this.ttl -= dt;
     if (this.ttl <= 0) this.dead = true;
   }
-  draw(ctx: CanvasRenderingContext2D) {
+  draw(ctx: CanvasRenderingContext2D, palette: AsteroidsPalette) {
     if (this.ttl < 2 && Math.floor(this.ttl * 8) % 2 === 0) return;
     // El pulso depende del ttl para que se congele en pausa.
     const pulse = 0.85 + Math.sin((this.ttl * 1000) / 150) * 0.15;
     ctx.save();
+    glow(ctx, palette, palette.powerUp);
+    ctx.save();
     ctx.translate(this.x, this.y);
     ctx.rotate(Math.PI / 4);
-    ctx.strokeStyle = "#0ff";
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = palette.powerUp;
+    ctx.lineWidth = 2 * palette.lineScale;
     const r = this.radius * pulse;
     ctx.strokeRect(-r, -r, r * 2, r * 2);
     ctx.restore();
-    ctx.fillStyle = "#0ff";
+    ctx.fillStyle = palette.powerUp;
     ctx.font = "bold 12px monospace";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("3x", this.x, this.y);
+    ctx.restore();
   }
 }
 class Ship {
@@ -220,17 +242,18 @@ class Ship {
     }
     return [new Bullet(ox, oy, this.angle)];
   }
-  draw(ctx: CanvasRenderingContext2D) {
+  draw(ctx: CanvasRenderingContext2D, palette: AsteroidsPalette) {
     if (this.dead) return;
     // Parpadeo durante invencibilidad de reaparición
     if (this.invincible > 0 && Math.floor(this.invincible * 8) % 2 === 0)
       return;
     ctx.save();
+    glow(ctx, palette, palette.ship);
     ctx.translate(this.x, this.y);
     ctx.rotate(this.angle);
-    ctx.strokeStyle = "#fff";
-    ctx.lineWidth = 1.5;
-    ctx.lineJoin = "round";
+    ctx.strokeStyle = palette.ship;
+    ctx.lineWidth = 1.5 * palette.lineScale;
+    ctx.lineJoin = palette.hardEdges ? "miter" : "round";
     // Silueta clásica: triángulo con muesca trasera
     ctx.beginPath();
     ctx.moveTo(20, 0); // nariz
@@ -245,7 +268,8 @@ class Ship {
       ctx.moveTo(-8, -4);
       ctx.lineTo(-8 - rand(6, 14), 0);
       ctx.lineTo(-8, 4);
-      ctx.strokeStyle = "rgba(255, 130, 0, 0.85)";
+      ctx.strokeStyle = palette.flame;
+      glow(ctx, palette, palette.flame);
       ctx.stroke();
     }
     ctx.restore();
@@ -274,14 +298,21 @@ class Particle {
     this.ttl -= dt;
     if (this.ttl <= 0) this.dead = true;
   }
-  draw(ctx: CanvasRenderingContext2D) {
-    const alpha = Math.max(this.ttl / this.life, 0);
-    ctx.strokeStyle = `rgba(255,255,255,${alpha.toFixed(2)})`;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(this.x, this.y);
-    ctx.lineTo(this.x - this.vx * 0.05, this.y - this.vy * 0.05);
-    ctx.stroke();
+  draw(ctx: CanvasRenderingContext2D, palette: AsteroidsPalette) {
+    ctx.save();
+    ctx.globalAlpha = Math.max(this.ttl / this.life, 0);
+    if (palette.hardEdges) {
+      ctx.fillStyle = palette.particle;
+      ctx.fillRect(this.x - 1.5, this.y - 1.5, 3, 3);
+    } else {
+      ctx.strokeStyle = palette.particle;
+      ctx.lineWidth = palette.lineScale;
+      ctx.beginPath();
+      ctx.moveTo(this.x, this.y);
+      ctx.lineTo(this.x - this.vx * 0.05, this.y - this.vy * 0.05);
+      ctx.stroke();
+    }
+    ctx.restore();
   }
 }
 export function createAsteroids(
@@ -294,7 +325,10 @@ export function createAsteroids(
 
   // Lógica en 800×600; el bitmap sigue el tamaño en pantalla × devicePixelRatio.
   function resize() {
-    const cssWidth = Math.min(canvas.clientWidth, (canvas.clientHeight * W) / H);
+    const cssWidth = Math.min(
+      canvas.clientWidth,
+      (canvas.clientHeight * W) / H,
+    );
     const width = Math.round(cssWidth * window.devicePixelRatio) || W;
     const height = Math.round((width * H) / W);
     if (canvas.width === width && canvas.height === height) return;
@@ -303,6 +337,7 @@ export function createAsteroids(
     ctx.setTransform(width / W, 0, 0, height / H, 0, 0);
     draw();
   }
+  let palette = ASTEROIDS_PALETTES[DEFAULT_SKIN];
   let keys: Keys = {};
   let justPressed: Keys = {};
   let ship = new Ship();
@@ -515,34 +550,34 @@ export function createAsteroids(
     if (asteroids.length === 0) nextLevel();
   }
   function drawReadyScreen() {
-    ctx.fillStyle = "rgba(0,0,0,0.6)";
+    ctx.fillStyle = palette.overlay;
     ctx.fillRect(0, 0, W, H);
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillStyle = "#fff";
+    ctx.fillStyle = palette.title;
     ctx.font = "bold 46px monospace";
     ctx.fillText("PULSA ESPACIO", W / 2, H / 2 - 40);
     ctx.font = "18px monospace";
-    ctx.fillStyle = "rgba(255,255,255,0.65)";
+    ctx.fillStyle = palette.hint;
     ctx.fillText("← →  ROTAR     ↑  PROPULSAR", W / 2, H / 2 + 20);
     ctx.fillText("ESPACIO  DISPARAR     P / ESC  PAUSA", W / 2, H / 2 + 52);
   }
   function draw() {
-    ctx.fillStyle = "#000";
+    ctx.fillStyle = palette.background;
     ctx.fillRect(0, 0, W, H);
-    particles.forEach((p) => p.draw(ctx));
-    asteroids.forEach((a) => a.draw(ctx));
-    powerUps.forEach((p) => p.draw(ctx));
-    bullets.forEach((b) => b.draw(ctx));
+    particles.forEach((p) => p.draw(ctx, palette));
+    asteroids.forEach((a) => a.draw(ctx, palette));
+    powerUps.forEach((p) => p.draw(ctx, palette));
+    bullets.forEach((b) => b.draw(ctx, palette));
     if (status === "ready") {
       drawReadyScreen();
       return;
     }
-    ship.draw(ctx);
+    ship.draw(ctx, palette);
     if (ship.tripleShot > 0) {
       ctx.textAlign = "left";
       ctx.textBaseline = "alphabetic";
-      ctx.fillStyle = "#0ff";
+      ctx.fillStyle = palette.powerUp;
       ctx.font = "15px monospace";
       ctx.fillText(`3x  ${ship.tripleShot.toFixed(1)}s`, 14, 26);
     }
@@ -570,6 +605,10 @@ export function createAsteroids(
   return {
     pause,
     resume,
+    setSkin(skin) {
+      palette = ASTEROIDS_PALETTES[skin];
+      draw();
+    },
     end() {
       setStatus("over");
     },

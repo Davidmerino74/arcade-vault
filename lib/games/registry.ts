@@ -5,6 +5,7 @@ import { AsteroidsCanvas } from "@/components/games/asteroids-canvas";
 import { TetrisCanvas } from "@/components/games/tetris-canvas";
 import { ArkanoidCanvas } from "@/components/games/arkanoid-canvas";
 import { SnakeCanvas } from "@/components/games/snake-canvas";
+import type { SkinId } from "@/lib/games/skins";
 export type GameStats = {
   score: number;
   level: number;
@@ -19,6 +20,7 @@ export type GameHandle = {
   end(): void;
   restart(): void;
   destroy(): void;
+  setSkin?(skin: SkinId): void; // solo juegos con skins
 };
 export type GameCanvasProps = {
   gameRef: RefObject<GameHandle | null>;
@@ -29,12 +31,14 @@ export type GameEntry = {
   Canvas: ComponentType<GameCanvasProps>;
   hud: { lives: boolean; lines: boolean; length?: boolean }; // qué contadores muestra el HUD
   initial: GameStats;
+  skins?: boolean; // muestra el selector de skins
 };
 export const GAME_REGISTRY: Record<string, GameEntry> = {
   asteroides: {
     Canvas: AsteroidsCanvas,
     hud: { lives: true, lines: false },
     initial: { score: 0, lives: 3, level: 1 },
+    skins: true,
   },
   tetris: {
     Canvas: TetrisCanvas,
@@ -45,10 +49,12 @@ export const GAME_REGISTRY: Record<string, GameEntry> = {
     Canvas: ArkanoidCanvas,
     hud: { lives: true, lines: false },
     initial: { score: 0, lives: 3, level: 1 },
+    skins: true,
   },
   snake: {
     Canvas: SnakeCanvas,
     hud: { lives: false, lines: false, length: true },
     initial: { score: 0, level: 1, length: 3 },
+    skins: true,
   },
 };

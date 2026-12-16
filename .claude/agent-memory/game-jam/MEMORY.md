@@ -1,0 +1,1 @@
+- [Jams realizadas](project_jams_realizadas.md) — temas, ids, cat/color y variantes ya entregadas

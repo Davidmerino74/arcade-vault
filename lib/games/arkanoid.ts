@@ -9,6 +9,8 @@ import {
   type BlockColor,
   type SpriteRect,
 } from "./arkanoid-levels";
+import { ARKANOID_PALETTES, type ArkanoidArt } from "./arkanoid-skins";
+import { DEFAULT_SKIN, type SkinId } from "./skins";
 export type ArkanoidStatus = "ready" | "playing" | "paused" | "over";
 export type ArkanoidStats = {
   score: number;
@@ -25,6 +27,7 @@ export type ArkanoidGame = {
   end(): void; // botón FIN: fuerza "over"
   restart(): void; // partida nueva, directa a "playing"
   destroy(): void; // cancela rAF y quita listeners y observers
+  setSkin?(skin: SkinId): void; // en caliente, sin tocar la partida
 };
 const W = 800;
 const H = 600;
@@ -67,6 +70,7 @@ export function createArkanoid(
   const context = canvas.getContext("2d");
   if (!context) throw new Error("Canvas 2D no disponible");
   const ctx: CanvasRenderingContext2D = context;
+  let palette = ARKANOID_PALETTES[DEFAULT_SKIN];
   // Spritesheet por instancia; se dibuja solo cuando está cargado.
   const sheet = new Image();
   let sheetReady = false;
@@ -233,26 +237,83 @@ export function createArkanoid(
     if (!sheetReady) return;
     ctx.drawImage(sheet, rect.sx, rect.sy, rect.sw, rect.sh, x, y, w, h);
   }
-  function drawReadyScreen() {
-    ctx.fillStyle = "rgba(0,0,0,0.6)";
-    ctx.fillRect(0, 0, W, H);
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillStyle = "#fff";
-    ctx.font = "bold 46px monospace";
-    ctx.fillText(
-      sheetReady ? "PULSA ESPACIO" : "CARGANDO...",
-      W / 2,
-      H / 2 + 20,
-    );
-    ctx.font = "18px monospace";
-    ctx.fillStyle = "rgba(255,255,255,0.65)";
-    ctx.fillText("← →  /  RATÓN  MOVER PALETA", W / 2, H / 2 + 80);
-    ctx.fillText("P / ESC  PAUSA", W / 2, H / 2 + 112);
+  // shadowBlur no sigue la transformación del canvas: se escala a mano.
+  function glow(art: ArkanoidArt, color: string) {
+    if (!art.glow) return;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = art.glow * ctx.getTransform().a;
   }
-  function draw() {
-    ctx.fillStyle = "#000";
-    ctx.fillRect(0, 0, W, H);
+  function drawBlock(art: ArkanoidArt, block: Block) {
+    const { color, stripe } = art.blocks[block.color];
+    const x = block.x + 2;
+    const y = block.y + 2;
+    const w = block.w - 4;
+    const h = block.h - 4;
+    if (art.hardEdges) {
+      ctx.fillStyle = color;
+      ctx.fillRect(x, y, w, h);
+      if (stripe) {
+        ctx.fillStyle = palette.background;
+        ctx.fillRect(x + 6, y + h / 2 - 2, w - 12, 4);
+      }
+      return;
+    }
+    // Halo con trazo translúcido: más barato que shadowBlur en 60 bloques.
+    ctx.save();
+    ctx.fillStyle = ctx.strokeStyle = color;
+    ctx.globalAlpha = 0.3;
+    ctx.fillRect(x, y, w, h);
+    ctx.lineWidth = 5;
+    ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
+    ctx.globalAlpha = 1;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
+    ctx.restore();
+  }
+  // Cuatro fragmentos que salen del centro del bloque roto.
+  function drawExplosion(art: ArkanoidArt, exp: Explosion) {
+    const t = Math.min(exp.elapsed / EXPLOSION_DURATION, 1);
+    const size = 10 - 6 * t;
+    const cx = exp.x + exp.w / 2 - size / 2;
+    const cy = exp.y + exp.h / 2 - size / 2;
+    ctx.fillStyle = art.blocks[exp.color].color;
+    for (const dx of [-1, 1])
+      for (const dy of [-1, 1])
+        ctx.fillRect(
+          cx + dx * (10 + 22 * t),
+          cy + dy * (4 + 10 * t),
+          size,
+          size,
+        );
+  }
+  function drawArt(art: ArkanoidArt) {
+    ctx.save();
+    ctx.fillStyle = art.wall;
+    ctx.fillRect(0, 0, W, 3);
+    ctx.fillRect(0, 0, 3, H);
+    ctx.fillRect(W - 3, 0, 3, H);
+    for (const block of blocks) if (block.alive) drawBlock(art, block);
+    for (const exp of explosions) drawExplosion(art, exp);
+    ctx.fillStyle = art.paddle;
+    glow(art, art.paddle);
+    ctx.fillRect(paddle.x, paddle.y, paddle.w, paddle.h);
+    ctx.fillStyle = art.ball;
+    glow(art, art.ball);
+    if (art.hardEdges) ctx.fillRect(ball.x, ball.y, ball.w, ball.h);
+    else {
+      ctx.beginPath();
+      ctx.arc(
+        ball.x + ball.w / 2,
+        ball.y + ball.h / 2,
+        ball.w / 2,
+        0,
+        Math.PI * 2,
+      );
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+  function drawSprites() {
     for (const block of blocks) {
       if (block.alive)
         sprite(SPRITES.blocks[block.color], block.x, block.y, block.w, block.h);
@@ -266,6 +327,29 @@ export function createArkanoid(
     }
     sprite(SPRITES.paddle, paddle.x, paddle.y, paddle.w, paddle.h);
     sprite(SPRITES.ball, ball.x, ball.y, ball.w, ball.h);
+  }
+  function drawReadyScreen() {
+    ctx.fillStyle = palette.overlay;
+    ctx.fillRect(0, 0, W, H);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = palette.title;
+    ctx.font = "bold 46px monospace";
+    ctx.fillText(
+      sheetReady ? "PULSA ESPACIO" : "CARGANDO...",
+      W / 2,
+      H / 2 + 20,
+    );
+    ctx.font = "18px monospace";
+    ctx.fillStyle = palette.hint;
+    ctx.fillText("← →  /  RATÓN  MOVER PALETA", W / 2, H / 2 + 80);
+    ctx.fillText("P / ESC  PAUSA", W / 2, H / 2 + 112);
+  }
+  function draw() {
+    ctx.fillStyle = palette.background;
+    ctx.fillRect(0, 0, W, H);
+    if (palette.art) drawArt(palette.art);
+    else drawSprites();
     if (status === "ready") drawReadyScreen();
   }
   function update(dt: number) {
@@ -359,6 +443,10 @@ export function createArkanoid(
   return {
     pause,
     resume,
+    setSkin(skin) {
+      palette = ARKANOID_PALETTES[skin];
+      draw();
+    },
     end() {
       clearKeys();
       setStatus("over");
