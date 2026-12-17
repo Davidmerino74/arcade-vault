@@ -19,6 +19,18 @@ const SAVE_ERRORS = {
   invalid: "NOMBRE NO VÁLIDO: 1-12 CARACTERES (A-Z, 0-9, _ Y ESPACIO)",
   failed: "NO SE PUDO GUARDAR. INTÉNTALO DE NUEVO",
 } as const;
+// Ocupa siempre el ancho del texto más largo: el HUD no se mueve al cambiar.
+function Reserve({ value, max }: { value: string; max: string }) {
+  return (
+    <span className="hud-reserve">
+      <span>{value}</span>
+      <span className="ghost" aria-hidden="true">
+        {max}
+      </span>
+    </span>
+  );
+}
+
 export function GamePlayer({ id, title }: { id: string; title: string }) {
   // Juego con motor real si está en el registro; si no, arena simulada.
   const entry = GAME_REGISTRY[id];
@@ -128,29 +140,40 @@ export function GamePlayer({ id, title }: { id: string; title: string }) {
           <div className="hud-stat">
             <div className="l">Jugador</div>
             <div className="v" style={{ color: "var(--ink)" }}>
-              {name}
+              <Reserve value={name} max={"0".repeat(12)} />
             </div>
           </div>
           <div className="hud-stat">
             <div className="l">Puntuación</div>
-            <div className="v">{score.toLocaleString("es-ES")}</div>
+            <div className="v">
+              <Reserve value={score.toLocaleString("es-ES")} max="99.999" />
+            </div>
           </div>
           {showLives && (
             <div className="hud-stat lives">
               <div className="l">Vidas</div>
-              <div className="v">{"♥ ".repeat(lives).trim()}</div>
+              <div className="v">
+                <Reserve
+                  value={"♥ ".repeat(lives).trim()}
+                  max={"♥ ".repeat(LIVES).trim()}
+                />
+              </div>
             </div>
           )}
           {showLines && (
             <div className="hud-stat">
               <div className="l">Líneas</div>
-              <div className="v">{lines.toLocaleString("es-ES")}</div>
+              <div className="v">
+                <Reserve value={lines.toLocaleString("es-ES")} max="999" />
+              </div>
             </div>
           )}
           {showLength && (
             <div className="hud-stat">
               <div className="l">Longitud</div>
-              <div className="v">{length.toLocaleString("es-ES")}</div>
+              <div className="v">
+                <Reserve value={length.toLocaleString("es-ES")} max="999" />
+              </div>
             </div>
           )}
           <div className="hud-stat level">
@@ -160,7 +183,7 @@ export function GamePlayer({ id, title }: { id: string; title: string }) {
         </div>
         <div className="hud-actions">
           <button type="button" className="btn yellow" onClick={togglePause}>
-            {paused ? "REANUDAR" : "PAUSA"}
+            <Reserve value={paused ? "REANUDAR" : "PAUSA"} max="REANUDAR" />
           </button>
           <button type="button" className="btn magenta" onClick={finish}>
             FIN

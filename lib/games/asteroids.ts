@@ -31,14 +31,16 @@ const POINTS = [0, 100, 50, 20]; // puntos por tamaño
 type Point = { x: number; y: number };
 type Keys = Record<string, boolean>;
 // shadowBlur no sigue la transformación del canvas: se escala a mano.
+// `scale` llega desde draw(): getTransform() crea una DOMMatrix en cada llamada.
 function glow(
   ctx: CanvasRenderingContext2D,
   palette: AsteroidsPalette,
   color: string,
+  scale: number,
 ) {
   if (!palette.glow) return;
   ctx.shadowColor = color;
-  ctx.shadowBlur = palette.glow * ctx.getTransform().a;
+  ctx.shadowBlur = palette.glow * scale;
 }
 const wrap = (v: number, max: number) => ((v % max) + max) % max;
 const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -65,10 +67,14 @@ class Bullet {
     this.ttl -= dt;
     if (this.ttl <= 0) this.dead = true;
   }
-  draw(ctx: CanvasRenderingContext2D, palette: AsteroidsPalette) {
+  draw(
+    ctx: CanvasRenderingContext2D,
+    palette: AsteroidsPalette,
+    scale: number,
+  ) {
     ctx.save();
     ctx.fillStyle = palette.bullet;
-    glow(ctx, palette, palette.bullet);
+    glow(ctx, palette, palette.bullet, scale);
     ctx.beginPath();
     const r = this.radius;
     if (palette.hardEdges) ctx.rect(this.x - r, this.y - r, r * 2, r * 2);
@@ -117,9 +123,13 @@ class Asteroid {
       new Asteroid(this.x, this.y, this.size - 1),
     ];
   }
-  draw(ctx: CanvasRenderingContext2D, palette: AsteroidsPalette) {
+  draw(
+    ctx: CanvasRenderingContext2D,
+    palette: AsteroidsPalette,
+    scale: number,
+  ) {
     ctx.save();
-    glow(ctx, palette, palette.asteroid);
+    glow(ctx, palette, palette.asteroid, scale);
     ctx.translate(this.x, this.y);
     ctx.rotate(this.rot);
     ctx.strokeStyle = palette.asteroid;
@@ -155,12 +165,16 @@ class PowerUp {
     this.ttl -= dt;
     if (this.ttl <= 0) this.dead = true;
   }
-  draw(ctx: CanvasRenderingContext2D, palette: AsteroidsPalette) {
+  draw(
+    ctx: CanvasRenderingContext2D,
+    palette: AsteroidsPalette,
+    scale: number,
+  ) {
     if (this.ttl < 2 && Math.floor(this.ttl * 8) % 2 === 0) return;
     // El pulso depende del ttl para que se congele en pausa.
     const pulse = 0.85 + Math.sin((this.ttl * 1000) / 150) * 0.15;
     ctx.save();
-    glow(ctx, palette, palette.powerUp);
+    glow(ctx, palette, palette.powerUp, scale);
     ctx.save();
     ctx.translate(this.x, this.y);
     ctx.rotate(Math.PI / 4);
@@ -236,13 +250,17 @@ class Ship {
     }
     return [new Bullet(ox, oy, this.angle)];
   }
-  draw(ctx: CanvasRenderingContext2D, palette: AsteroidsPalette) {
+  draw(
+    ctx: CanvasRenderingContext2D,
+    palette: AsteroidsPalette,
+    scale: number,
+  ) {
     if (this.dead) return;
     // Parpadeo durante invencibilidad de reaparición
     if (this.invincible > 0 && Math.floor(this.invincible * 8) % 2 === 0)
       return;
     ctx.save();
-    glow(ctx, palette, palette.ship);
+    glow(ctx, palette, palette.ship, scale);
     ctx.translate(this.x, this.y);
     ctx.rotate(this.angle);
     ctx.strokeStyle = palette.ship;
@@ -263,7 +281,7 @@ class Ship {
       ctx.lineTo(-8 - rand(6, 14), 0);
       ctx.lineTo(-8, 4);
       ctx.strokeStyle = palette.flame;
-      glow(ctx, palette, palette.flame);
+      glow(ctx, palette, palette.flame, scale);
       ctx.stroke();
     }
     ctx.restore();
@@ -309,6 +327,12 @@ class Particle {
     ctx.restore();
   }
 }
+// Compacta en el sitio: filter() crearía un array nuevo en cada frame.
+function prune(list: { dead: boolean }[]) {
+  let n = 0;
+  for (const item of list) if (!item.dead) list[n++] = item;
+  list.length = n;
+}
 export function createAsteroids(
   canvas: HTMLCanvasElement,
   callbacks: AsteroidsCallbacks,
@@ -337,6 +361,7 @@ export function createAsteroids(
   let bullets: Bullet[] = [];
   let asteroids: Asteroid[] = [];
   let particles: Particle[] = [];
+  const fragments: Asteroid[] = []; // se reutiliza en cada frame
   let powerUps: PowerUp[] = [];
   let score = 0;
   let lives = 3;
@@ -474,7 +499,7 @@ export function createAsteroids(
   }
   function updateParticles(dt: number) {
     particles.forEach((p) => p.update(dt));
-    particles = particles.filter((p) => !p.dead);
+    prune(particles);
   }
   function update(dt: number) {
     if (status === "ready") {
@@ -499,8 +524,8 @@ export function createAsteroids(
     asteroids.forEach((a) => a.update(dt));
     updateParticles(dt);
     powerUps.forEach((p) => p.update(dt));
-    bullets = bullets.filter((b) => !b.dead);
-    powerUps = powerUps.filter((p) => !p.dead);
+    prune(bullets);
+    prune(powerUps);
     for (const p of powerUps) {
       if (!p.dead && dist(ship, p) < ship.radius + p.radius) {
         p.dead = true;
@@ -508,7 +533,7 @@ export function createAsteroids(
       }
     }
     // Bala vs asteroide
-    const newAsteroids: Asteroid[] = [];
+    fragments.length = 0;
     for (const b of bullets) {
       for (const a of asteroids) {
         if (!a.dead && !b.dead && dist(b, a) < a.radius) {
@@ -516,7 +541,7 @@ export function createAsteroids(
           a.dead = true;
           score += POINTS[a.size];
           explode(a.x, a.y, a.size * 5);
-          newAsteroids.push(...a.split());
+          fragments.push(...a.split());
           if (!powerUpSpawned) {
             killsSinceSpawn++;
             const guaranteed = killsSinceSpawn >= 5;
@@ -528,8 +553,9 @@ export function createAsteroids(
         }
       }
     }
-    asteroids = asteroids.filter((a) => !a.dead).concat(newAsteroids);
-    bullets = bullets.filter((b) => !b.dead);
+    prune(asteroids);
+    for (const a of fragments) asteroids.push(a);
+    prune(bullets);
     // Nave vs asteroide
     if (ship.invincible <= 0) {
       for (const a of asteroids) {
@@ -564,15 +590,16 @@ export function createAsteroids(
   function draw() {
     ctx.fillStyle = palette.background;
     ctx.fillRect(0, 0, W, H);
+    const scale = canvas.width / W;
     particles.forEach((p) => p.draw(ctx, palette));
-    asteroids.forEach((a) => a.draw(ctx, palette));
-    powerUps.forEach((p) => p.draw(ctx, palette));
-    bullets.forEach((b) => b.draw(ctx, palette));
+    asteroids.forEach((a) => a.draw(ctx, palette, scale));
+    powerUps.forEach((p) => p.draw(ctx, palette, scale));
+    bullets.forEach((b) => b.draw(ctx, palette, scale));
     if (status === "ready") {
       drawReadyScreen();
       return;
     }
-    ship.draw(ctx, palette);
+    ship.draw(ctx, palette, scale);
     if (ship.tripleShot > 0) {
       ctx.textAlign = "left";
       ctx.textBaseline = "alphabetic";

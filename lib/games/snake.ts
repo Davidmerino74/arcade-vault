@@ -103,6 +103,7 @@ export function createSnake(
   let lastTime: number | null = null;
   let accumulator = 0;
   let frame = 0;
+  let dirty = true; // la escena solo cambia al avanzar o cambiar de estado
   function emitStats() {
     if (
       sentStats &&
@@ -117,6 +118,7 @@ export function createSnake(
   function setStatus(nextStatus: SnakeStatus) {
     if (status === nextStatus) return;
     status = nextStatus;
+    dirty = true;
     callbacks.onStatus(nextStatus);
   }
   function stepInterval() {
@@ -363,6 +365,7 @@ export function createSnake(
     ctx.fillText("P / ESC  PAUSA", W / 2, H / 2 + 72);
   }
   function draw() {
+    dirty = false;
     ctx.fillStyle = palette.background;
     ctx.fillRect(0, 0, W, H);
     // Damero sutil.
@@ -387,12 +390,20 @@ export function createSnake(
       while (status === "playing" && accumulator >= stepInterval()) {
         accumulator -= stepInterval();
         step();
+        dirty = true;
       }
       emitStats();
     }
-    draw();
+    if (dirty) draw();
     frame = requestAnimationFrame(loop);
   }
+  // Sin repintado continuo: hay que avisar de lo que invalida el bitmap.
+  function onContextRestored() {
+    ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+    draw();
+  }
+  canvas.addEventListener("contextrestored", onContextRestored);
+  touchInput.addEventListener("change", draw); // texto de la pantalla de inicio
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("keyup", onKeyUp);
   window.addEventListener("blur", onBlur);
@@ -425,12 +436,15 @@ export function createSnake(
     restart() {
       initGame();
       lastTime = null;
+      dirty = true;
       emitStats();
       setStatus("playing");
     },
     destroy() {
       cancelAnimationFrame(frame);
       observer.disconnect();
+      canvas.removeEventListener("contextrestored", onContextRestored);
+      touchInput.removeEventListener("change", draw);
       sheet.onload = null;
       sheet.onerror = null;
       window.removeEventListener("resize", resize);

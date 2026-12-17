@@ -1065,6 +1065,21 @@ a {
   display: flex;
   gap: 10px;
 }
+/* valor y plantilla apilados: el ancho no cambia con el valor */
+.hud-reserve {
+  display: inline-grid;
+  justify-items: start;
+  vertical-align: top;
+}
+.hud-reserve > * {
+  grid-area: 1 / 1;
+}
+.hud-reserve > .ghost {
+  visibility: hidden;
+}
+.btn .hud-reserve {
+  justify-items: center;
+}
 .crt {
   position: relative;
   border-radius: 28px;
@@ -3762,7 +3777,6 @@ a {
     padding-block: 0;
   }
 }
-
 /* Gestos del navegador: sin zoom, scroll, selección ni menú al jugar. */
 @media (hover: none) and (pointer: coarse) {
   .av-player {

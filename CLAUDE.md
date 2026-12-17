@@ -44,11 +44,12 @@ Spec Driven Design (skills de `Klerith/fernando-skills`, ver `skills-lock.json`)
 
 - `/spec` → crea `specs/NN-slug.md`. `/spec-impl` → implementa por pasos. Config en `specs/.spec-config.yml` (`AutoCreateBranch: true`, `AutoCommitSteps: false`).
 - `/add-game <carpeta de references/started-games o descripción>` → genera la spec de un juego nuevo (motor + HUD + leaderboard, patrón SPEC 05/06; ver `.claude/skills/add-game/patron.md`). Después implementar con `/spec-impl-game`.
-- `/spec-impl-game <NN-juego-id>` → mismo flujo que `/spec-impl` (lee su `SKILL.md`) y al terminar lanza en serie `skin-designer` → `mobile-porter` sobre el juego. Solo specs de juego.
+- `/spec-impl-game <NN-juego-id>` → mismo flujo que `/spec-impl` (lee su `SKILL.md`) y al terminar lanza en serie `skin-designer` → `mobile-porter` → `game-performance-booster` sobre el juego. Solo specs de juego.
 - Agente `game-planner` (`.claude/agents/`) → decide qué juego nuevo encaja; memoria propia (`memory: project`) + To Do en `references/game-suggestions-todo.md` (única excepción escribible en `references/`). Flujo: `game-planner` → `/add-game` → `/spec-impl-game`.
 - Agente `game-jam` (`.claude/agents/`) → recibe un tema e inventa 1 juego; escribe 2–3 specs variantes + README en `specs/game-jam/<id>/` (solo ahí). Elegir una, copiarla a `specs/NN-juego-<id>.md` y `/spec-impl-game`.
 - Agente `skin-designer` (`.claude/agents/`) → aplica skins `clasico` (default), `neon` y `retro` (modo oscuro) a **un** juego, el que se le indique; nunca a todos. Estado en `references/game-with-themes.md` (escribible por él).
 - Agente `mobile-porter` (`.claude/agents/`) → audita con Playwright y corrige la vista en escritorio y móvil (ref. SPEC 11). `@mobile-porter [ruta o juego]`.
+- Agente `game-performance-booster` (`.claude/agents/`) → recibe el id de **un** juego, mide FPS y desplazamientos de pantalla con Playwright y corrige el renderizado. `@game-performance-booster <id>`.
 - Usa siempre `/frontend-design` para diseñar interfaz de usuario.
 
 ## Tooling Claude

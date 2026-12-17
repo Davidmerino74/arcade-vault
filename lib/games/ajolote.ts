@@ -67,7 +67,9 @@ export function createAjolote(
 ): GameHandle {
   const context = canvas.getContext("2d");
   if (!context) throw new Error("Canvas 2D no disponible");
-  const ctx: CanvasRenderingContext2D = context;
+  // `ctx` apunta un momento a otro lienzo al generar un sprite (ver `cached`).
+  let ctx: CanvasRenderingContext2D = context;
+  const sprites = new Map<number, HTMLCanvasElement>();
   let palette = AJOLOTE_PALETTES[DEFAULT_SKIN];
   let status: AjoloteStatus = "ready";
   let score = 0;
@@ -352,6 +354,35 @@ export function createAjolote(
     paint();
     ctx.shadowBlur = 0;
   }
+  // shadowBlur es caro por frame: con brillo, la pieza se pinta una vez en un
+  // lienzo aparte y después se copia. Sin brillo se dibuja directa.
+  // `id`: 1 refugio, 2-3 ajolote, 11-14 trajineras, 21-23 vehículos.
+  function cached(
+    id: number,
+    px: number,
+    py: number,
+    w: number,
+    h: number,
+    paint: () => void,
+  ) {
+    if (!palette.glow) return paint();
+    const scale = canvas.width / W;
+    let sprite = sprites.get(id);
+    if (!sprite) {
+      sprite = document.createElement("canvas");
+      sprite.width = Math.ceil(w * scale);
+      sprite.height = Math.ceil(h * scale);
+      const target = sprite.getContext("2d");
+      if (!target) return paint();
+      target.setTransform(scale, 0, 0, scale, -px * scale, -py * scale);
+      const screen = ctx;
+      ctx = target;
+      paint();
+      ctx = screen;
+      sprites.set(id, sprite);
+    }
+    ctx.drawImage(sprite, px, py, sprite.width / scale, sprite.height / scale);
+  }
   // Contorna el trazado actual si la forma lo pide.
   function edge(shape: Shape, dashed = false) {
     if (!shape.stroke) return;
@@ -371,22 +402,38 @@ export function createAjolote(
         box(0, r * CELL - 1, W, 2, palette.safeEdge);
       }
     }
+    // Un solo trazado para todas las ondas y otro para las marcas viales.
+    ctx.strokeStyle = palette.ripple;
+    ctx.lineWidth = 2;
+    ctx.lineCap = palette.hardEdges ? "square" : "round";
+    ctx.beginPath();
     for (let r = 1; r < MEDIAN_ROW; r++) {
       const drift = (clock * (r % 2 === 0 ? -8 : 8)) % 96;
       for (let px = -96 + drift + r * 23; px < W; px += 96) {
-        line([px, r * CELL + 30, px + 14, r * CELL + 30], palette.ripple, 2);
+        ctx.moveTo(px, r * CELL + 30);
+        ctx.lineTo(px + 14, r * CELL + 30);
       }
     }
+    ctx.stroke();
+    ctx.fillStyle = palette.lane;
+    ctx.beginPath();
     for (let r = MEDIAN_ROW + 2; r < START_ROW; r++) {
-      for (let px = 6; px < W; px += 52) box(px, r * CELL, 24, 2, palette.lane);
+      for (let px = 6; px < W; px += 52) ctx.rect(px, r * CELL, 24, 2);
     }
+    ctx.fill();
+  }
+  function paintRefuge() {
+    box(0, 0, CELL * 2 - 4, CELL - 8, palette.refuge, 8);
+    lit(palette.refugeEdge, () =>
+      edge({ fill: palette.refuge, stroke: palette.refugeEdge }),
+    );
   }
   function drawRefuges() {
     REFUGES.forEach((col, i) => {
-      box(col * CELL + 2, 4, CELL * 2 - 4, CELL - 8, palette.refuge, 8);
-      lit(palette.refugeEdge, () =>
-        edge({ fill: palette.refuge, stroke: palette.refugeEdge }),
-      );
+      ctx.save();
+      ctx.translate(col * CELL + 2, 4);
+      cached(1, -16, -16, CELL * 2 + 28, CELL + 24, paintRefuge);
+      ctx.restore();
       if (filled[i]) drawFrog(col * CELL + CELL, CELL / 2, DOWN, false, 0.8);
     });
   }
@@ -416,38 +463,33 @@ export function createAjolote(
     edge(shape, sunk);
   }
   function drawBoat(px: number, py: number, width: number) {
+    ctx.save();
+    ctx.translate(px, py);
+    cached(10 + width, -16, -16, width * CELL + 32, CELL + 32, () =>
+      paintBoat(width),
+    );
+    ctx.restore();
+  }
+  function paintBoat(width: number) {
     const w = width * CELL;
     ctx.fillStyle = palette.boat.fill;
     ctx.beginPath();
-    ctx.moveTo(px + 2, py + 10);
-    ctx.lineTo(px + w - 2, py + 10);
-    ctx.lineTo(px + w - 12, py + 34);
-    ctx.lineTo(px + 12, py + 34);
+    ctx.moveTo(2, 10);
+    ctx.lineTo(w - 2, 10);
+    ctx.lineTo(w - 12, 34);
+    ctx.lineTo(12, 34);
     ctx.closePath();
     ctx.fill();
     lit(palette.boat.stroke ?? palette.boat.fill, () => edge(palette.boat));
     // Arco pintado, a un lado para no tapar al pasajero.
-    line(
-      [
-        px + 8,
-        py + 10,
-        px + 8,
-        py + 4,
-        px + w - 8,
-        py + 4,
-        px + w - 8,
-        py + 10,
-      ],
-      palette.arch,
-      3,
-    );
+    line([8, 10, 8, 4, w - 8, 4, w - 8, 10], palette.arch, 3);
     for (let i = 0; i < width; i++) {
-      disc(px + i * CELL + CELL / 2, py + 27, 3, palette.flowers[i % 3]);
+      disc(i * CELL + CELL / 2, 27, 3, palette.flowers[i % 3]);
     }
   }
-  function drawWheels(px: number, py: number, xs: number[]) {
+  function drawWheels(xs: number[]) {
     for (const wx of xs) {
-      disc(px + wx, py + 32, 5, palette.wheel);
+      disc(wx, 32, 5, palette.wheel);
       ctx.strokeStyle = palette.rim;
       ctx.lineWidth = 1.5;
       ctx.stroke();
@@ -460,22 +502,28 @@ export function createAjolote(
     // Se dibuja mirando a la derecha y se refleja si va a la izquierda.
     ctx.translate(lane.dir === 1 ? px : px + w, py);
     ctx.scale(lane.dir, 1);
+    cached(20 + width, -16, -16, w + 32, CELL + 32, () =>
+      paintVehicle(lane, width),
+    );
+    ctx.restore();
+  }
+  function paintVehicle(lane: Lane, width: number) {
+    const w = width * CELL;
     if (lane.kind === "camion") {
       lit(palette.camion, () => box(2, 8, w - 36, 22, palette.camion, 3));
       box(w - 31, 13, 28, 17, palette.cab, 5);
       box(w - 16, 16, 10, 6, palette.wheel);
-      drawWheels(0, 0, [14, 36, w - 16]);
+      drawWheels([14, 36, w - 16]);
     } else if (lane.kind === "combi") {
       lit(palette.combi, () => box(3, 9, w - 6, 21, palette.combi, 6));
       for (const wx of [10, 30, 50]) box(wx, 13, 14, 8, palette.wheel, 2);
-      drawWheels(0, 0, [18, w - 18]);
+      drawWheels([18, w - 18]);
     } else {
       lit(palette.triciclo, () => box(20, 17, 16, 13, palette.triciclo, 3));
       line([8, 30, 16, 14, 16, 14, 26, 30], palette.triciclo, 3);
       disc(16, 10, 5, palette.rider);
-      drawWheels(0, 0, [9, 30]);
+      drawWheels([9, 30]);
     }
-    ctx.restore();
   }
   function drawLanes() {
     for (const lane of lanes) {
@@ -510,6 +558,10 @@ export function createAjolote(
     ctx.translate(cx, cy);
     ctx.rotate(Math.atan2(dir.dx, -dir.dy));
     ctx.scale(size, size);
+    cached(jumping ? 3 : 2, -36, -36, 72, 72, () => paintFrog(jumping));
+    ctx.restore();
+  }
+  function paintFrog(jumping: boolean) {
     const reach = jumping ? 15 : 11;
     // `grow` engorda cada pieza: sirve para pintar primero la silueta.
     const body = (skin: string, gills: string, grow: number) => {
@@ -535,7 +587,6 @@ export function createAjolote(
     body(palette.skin, palette.gills, 0);
     disc(-5, -11, 2, palette.eye);
     disc(5, -11, 2, palette.eye);
-    ctx.restore();
   }
   function drawActor() {
     const { px, py } = frogPosition();
@@ -608,6 +659,7 @@ export function createAjolote(
     if (canvas.width === width && canvas.height === height) return;
     canvas.width = width; // borra el canvas y resetea el contexto
     canvas.height = height;
+    sprites.clear(); // generados a la escala anterior
     ctx.setTransform(width / W, 0, 0, height / H, 0, 0);
     draw();
   }
@@ -652,6 +704,7 @@ export function createAjolote(
     },
     setSkin(skin) {
       palette = AJOLOTE_PALETTES[skin];
+      sprites.clear();
       draw();
     },
     destroy() {
