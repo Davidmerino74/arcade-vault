@@ -1373,6 +1373,18 @@ a {
   margin-top: 18px;
   flex-wrap: wrap;
 }
+.modal .input-row .player-tag {
+  flex: 1 1 140px;
+  min-width: 0;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed var(--line);
+  font-family: var(--pixel);
+  font-size: 11px;
+  color: var(--cyan);
+}
 .toast-saved {
   font-family: var(--pixel);
   font-size: 11px;

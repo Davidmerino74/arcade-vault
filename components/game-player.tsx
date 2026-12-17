@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { submitScore } from "@/app/juegos/[id]/jugar/actions";
+import { useSession } from "@/components/auth/use-session";
 import { SkinPicker } from "@/components/games/skin-picker";
 import { TouchControls } from "@/components/games/touch-controls";
 import { useSkin } from "@/components/games/use-skin";
@@ -17,6 +18,7 @@ const POINTS_PER_LEVEL = 2500;
 const NAME_RE = /^[A-Z0-9_ ]{1,12}$/;
 const SAVE_ERRORS = {
   invalid: "NOMBRE NO VÁLIDO: 1-12 CARACTERES (A-Z, 0-9, _ Y ESPACIO)",
+  reserved: "ESE NOMBRE ES DE UN JUGADOR REGISTRADO. ELIGE OTRO",
   failed: "NO SE PUDO GUARDAR. INTÉNTALO DE NUEVO",
 } as const;
 // Ocupa siempre el ancho del texto más largo: el HUD no se mueve al cambiar.
@@ -51,6 +53,10 @@ export function GamePlayer({ id, title }: { id: string; title: string }) {
     gameRef.current?.setSkin?.(skin);
   }, [skin, entry]);
   const [name, setName] = useState("INVITADO");
+  // Con perfil el nombre es fijo; el invitado lo escribe.
+  const session = useSession();
+  const username = session.status === "user" ? session.username : null;
+  const playerName = username ?? name;
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -98,7 +104,7 @@ export function GamePlayer({ id, title }: { id: string; title: string }) {
       setSaved(true);
       return;
     }
-    const clean = name.trim().toUpperCase();
+    const clean = playerName.trim().toUpperCase();
     if (!NAME_RE.test(clean)) {
       setSaveError(SAVE_ERRORS.invalid);
       return;
@@ -140,7 +146,7 @@ export function GamePlayer({ id, title }: { id: string; title: string }) {
           <div className="hud-stat">
             <div className="l">Jugador</div>
             <div className="v" style={{ color: "var(--ink)" }}>
-              <Reserve value={name} max={"0".repeat(12)} />
+              <Reserve value={playerName} max={"0".repeat(12)} />
             </div>
           </div>
           <div className="hud-stat">
@@ -264,16 +270,20 @@ export function GamePlayer({ id, title }: { id: string; title: string }) {
             <div className="final">{score.toLocaleString("es-ES")}</div>
             {!saved ? (
               <div className="input-row">
-                <input
-                  value={name}
-                  onChange={(e) => {
-                    setName(
-                      e.target.value.toUpperCase().slice(0, isReal ? 12 : 10),
-                    );
-                    setSaveError(null);
-                  }}
-                  placeholder="TUS INICIALES"
-                />
+                {username ? (
+                  <div className="player-tag">{username}</div>
+                ) : (
+                  <input
+                    value={name}
+                    onChange={(e) => {
+                      setName(
+                        e.target.value.toUpperCase().slice(0, isReal ? 12 : 10),
+                      );
+                      setSaveError(null);
+                    }}
+                    placeholder="TUS INICIALES"
+                  />
+                )}
                 <button
                   type="button"
                   className="btn yellow"
