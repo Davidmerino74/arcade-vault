@@ -3955,3 +3955,15 @@ a {
   color: var(--ink-dim);
   overflow-wrap: anywhere;
 }
+.auth-link {
+  display: block;
+  width: fit-content;
+  margin: 0 0 12px auto;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--ink-dim);
+}
+.auth-link:hover {
+  color: var(--cyan);
+}

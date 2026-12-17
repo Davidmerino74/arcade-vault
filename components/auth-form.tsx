@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AUTH_ERRORS, authErrorMessage } from "@/lib/auth/messages";
 import {
   isValidEmail,
@@ -36,6 +37,32 @@ export function AuthForm({
       setSentTo(null);
     };
   }, []);
+
+  // Al volver atrás desde Google/GitHub el navegador restaura la página tal cual.
+  useEffect(() => {
+    const restore = (e: PageTransitionEvent) => {
+      if (e.persisted) setBusy(false);
+    };
+    window.addEventListener("pageshow", restore);
+    return () => window.removeEventListener("pageshow", restore);
+  }, []);
+
+  const signInWith = async (provider: "google" | "github") => {
+    setError(null);
+    setBusy(true);
+    try {
+      // Redirige al proveedor; vuelve por /auth/callback.
+      const { error } = await createClient().auth.signInWithOAuth({
+        provider,
+        options: { redirectTo: `${window.location.origin}/auth/callback` },
+      });
+      if (!error) return;
+      setError(authErrorMessage(error.code));
+    } catch {
+      setError(AUTH_ERRORS.generic);
+    }
+    setBusy(false);
+  };
 
   const changeTab = (next: Tab) => {
     setTab(next);
@@ -225,6 +252,12 @@ export function AuthForm({
                 )}
               </div>
 
+              {tab === "in" && (
+                <Link href="/auth/recuperar" className="auth-link">
+                  ¿OLVIDASTE LA CONTRASEÑA?
+                </Link>
+              )}
+
               {error && (
                 <p className="form-error" role="alert">
                   ▸ {error}
@@ -252,10 +285,20 @@ export function AuthForm({
 
             <div className="auth-divider">O CONTINÚA CON</div>
             <div className="social">
-              <button className="btn ghost" type="button">
+              <button
+                className="btn ghost"
+                type="button"
+                onClick={() => signInWith("google")}
+                disabled={busy}
+              >
                 ◆ GOOGLE
               </button>
-              <button className="btn ghost" type="button">
+              <button
+                className="btn ghost"
+                type="button"
+                onClick={() => signInWith("github")}
+                disabled={busy}
+              >
                 ▣ GITHUB
               </button>
             </div>

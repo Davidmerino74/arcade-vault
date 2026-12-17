@@ -5,6 +5,7 @@ export const AUTH_ERRORS = {
   username: "NOMBRE NO VÁLIDO: 3-12 CARACTERES (A-Z, 0-9 Y _)",
   email: "ESCRIBE UN EMAIL VÁLIDO",
   password: "CONTRASEÑA DEMASIADO CORTA: MÍNIMO 8 CARACTERES",
+  samePassword: "LA CONTRASEÑA NUEVA DEBE SER DISTINTA DE LA ANTERIOR",
   missingPassword: "ESCRIBE TU CONTRASEÑA",
   link: "EL ENLACE HA CADUCADO O NO ES VÁLIDO",
   rate: "DEMASIADOS INTENTOS. ESPERA UNOS MINUTOS",
@@ -19,6 +20,8 @@ export function authErrorMessage(code: string | undefined) {
       return AUTH_ERRORS.unconfirmed;
     case "weak_password":
       return AUTH_ERRORS.password;
+    case "same_password":
+      return AUTH_ERRORS.samePassword;
     case "email_address_invalid":
       return AUTH_ERRORS.email;
     case "over_email_send_rate_limit":
