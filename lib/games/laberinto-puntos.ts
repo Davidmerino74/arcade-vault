@@ -15,6 +15,11 @@ import {
   type Dir,
 } from "./laberinto-puntos-ai";
 import { COLS, MAZES, ROWS, type MazeDef } from "./laberinto-puntos-mazes";
+import {
+  LABERINTO_PALETTES,
+  type SentinelKind,
+} from "./laberinto-puntos-skins";
+import { DEFAULT_SKIN } from "./skins";
 import { TOUCH_QUERY } from "./touch";
 import type { GameHandle } from "./registry";
 export type LaberintoStatus = "ready" | "playing" | "paused" | "over";
@@ -53,10 +58,6 @@ const ECO_DELAY = 30; // muestras: 3 s
 const INTERCEPT_REACH = 8;
 const PATROL_CHASE = 6;
 const PATROL_GIVE_UP = 10;
-const BG = "#05060F";
-const YELLOW = "#FFE94A";
-const CHIP = "#39FF88";
-const STUNNED = "#7C8DB5";
 const DIRECTION_KEYS: Record<string, Dir> = {
   ArrowUp: 0,
   KeyW: 0,
@@ -67,7 +68,7 @@ const DIRECTION_KEYS: Record<string, Dir> = {
   ArrowLeft: 3,
   KeyA: 3,
 };
-type Kind = "rastreador" | "interceptor" | "patrulla" | "eco";
+type Kind = SentinelKind;
 type Mover = {
   col: number; // última celda cuyo centro se alcanzó
   row: number;
@@ -77,7 +78,6 @@ type Mover = {
 };
 type Sentinel = Mover & {
   kind: Kind;
-  color: string;
   home: readonly [number, number];
   factor: number;
   wait: number; // ms hasta salir de la terminal; < 0 = fuera
@@ -87,14 +87,13 @@ type Sentinel = Mover & {
 };
 const SENTINELS: readonly {
   kind: Kind;
-  color: string;
   home: readonly [number, number];
   factor: number;
 }[] = [
-  { kind: "rastreador", color: "#C6FF3D", home: [1, 1], factor: 0.9 },
-  { kind: "interceptor", color: "#9B5CFF", home: [30, 1], factor: 1 },
-  { kind: "patrulla", color: "#3D7BFF", home: [1, 22], factor: 1.05 },
-  { kind: "eco", color: "#F4F4FF", home: [30, 22], factor: 1 },
+  { kind: "rastreador", home: [1, 1], factor: 0.9 },
+  { kind: "interceptor", home: [30, 1], factor: 1 },
+  { kind: "patrulla", home: [1, 22], factor: 1.05 },
+  { kind: "eco", home: [30, 22], factor: 1 },
 ];
 export function createLaberinto(
   canvas: HTMLCanvasElement,
@@ -105,6 +104,7 @@ export function createLaberinto(
   const ctx: CanvasRenderingContext2D = context;
   // Laberinto pintado una vez por color y escala (los muros llevan brillo).
   const mazeCache = new Map<string, HTMLCanvasElement>();
+  let palette = LABERINTO_PALETTES[DEFAULT_SKIN];
   let status: LaberintoStatus = "ready";
   let score = 0;
   let lives = START_LIVES;
@@ -572,7 +572,7 @@ export function createLaberinto(
     target.lineCap = "square";
     target.strokeStyle = color;
     target.shadowColor = color;
-    target.shadowBlur = 8;
+    target.shadowBlur = palette.wallGlow;
     target.lineWidth = 2;
     target.stroke(outer);
     target.shadowBlur = 0;
@@ -582,13 +582,13 @@ export function createLaberinto(
     target.globalAlpha = 1;
   }
   function paintMaze(target: CanvasRenderingContext2D, color: string) {
-    target.fillStyle = BG;
+    target.fillStyle = palette.bg;
     target.fillRect(0, 0, W, H);
     paintWalls(target, color);
     // Terminales: marco del color de su centinela.
     for (const def of SENTINELS) {
       const [col, row] = def.home;
-      target.strokeStyle = def.color;
+      target.strokeStyle = palette.sentinels[def.kind];
       target.globalAlpha = 0.6;
       target.lineWidth = 1.5;
       target.setLineDash([3, 3]);
@@ -623,7 +623,7 @@ export function createLaberinto(
     ctx.drawImage(cached, 0, 0, W, H);
   }
   function drawItems() {
-    ctx.fillStyle = YELLOW;
+    ctx.fillStyle = palette.bit;
     ctx.beginPath();
     for (let i = 0; i < items.length; i++) {
       if (items[i] !== 1) continue;
@@ -638,10 +638,10 @@ export function createLaberinto(
       if (items[cellIndex(col, row)] !== 2) continue;
       polygon(col * CELL + 10, row * CELL + 10, 6 * pulse, 6, clock * 2);
       ctx.globalAlpha = 0.3;
-      ctx.fillStyle = YELLOW;
+      ctx.fillStyle = palette.core;
       ctx.fill();
       ctx.globalAlpha = 1;
-      ctx.strokeStyle = YELLOW;
+      ctx.strokeStyle = palette.core;
       ctx.lineWidth = 2;
       ctx.stroke();
     }
@@ -665,11 +665,11 @@ export function createLaberinto(
     ctx.closePath();
   }
   function drawChip(cx: number, cy: number) {
-    ctx.fillStyle = CHIP;
+    ctx.fillStyle = palette.chip;
     ctx.fillRect(cx - 5, cy - 5, 10, 10);
-    ctx.fillStyle = BG;
+    ctx.fillStyle = palette.bg;
     ctx.fillRect(cx - 2, cy - 2, 4, 4);
-    ctx.fillStyle = CHIP;
+    ctx.fillStyle = palette.chip;
     for (const o of [-3, 0, 3]) {
       ctx.fillRect(cx + o - 0.5, cy - 7, 1.5, 2);
       ctx.fillRect(cx + o - 0.5, cy + 5, 1.5, 2);
@@ -687,6 +687,14 @@ export function createLaberinto(
     }
     ctx.closePath();
   }
+  // Brillo para lo que se dibuje dentro. shadowBlur ignora la transformación.
+  function lit(color: string, paint: () => void) {
+    if (palette.glow <= 0) return paint();
+    ctx.shadowColor = color;
+    ctx.shadowBlur = (palette.glow * canvas.width) / W;
+    paint();
+    ctx.shadowBlur = 0;
+  }
   // Px de pantalla: con portales, x se envuelve.
   const px = (x: number) => ((((x + 0.5) % COLS) + COLS) % COLS) * CELL;
   const py = (y: number) => y * CELL + CELL / 2;
@@ -697,7 +705,7 @@ export function createLaberinto(
     if (deadMs > 0) {
       // Cortocircuito: chispas que se abren y se apagan.
       const t = status === "over" ? 1 : 1 - deadMs / DEATH_MS;
-      ctx.strokeStyle = YELLOW;
+      ctx.strokeStyle = palette.volta;
       ctx.globalAlpha = 1 - t;
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -716,11 +724,13 @@ export function createLaberinto(
       ctx.globalAlpha = 1;
       return;
     }
-    ctx.fillStyle = YELLOW;
+    ctx.fillStyle = palette.volta;
     trail.forEach(([tx, ty], i) => {
       ctx.globalAlpha = (i + 1) / (trail.length * 4);
+      const r = 3 + i * 0.5;
       ctx.beginPath();
-      ctx.arc(px(tx), py(ty), 3 + i * 0.5, 0, Math.PI * 2);
+      if (palette.hardEdges) ctx.rect(px(tx) - r, py(ty) - r, r * 2, r * 2);
+      else ctx.arc(px(tx), py(ty), r, 0, Math.PI * 2);
       ctx.fill();
     });
     const angle = clock * 6;
@@ -729,10 +739,11 @@ export function createLaberinto(
     ctx.fill();
     ctx.globalAlpha = 1;
     star(cx, cy, 8, angle);
-    ctx.fill();
-    ctx.fillStyle = "#FFFFFF";
+    lit(palette.volta, () => ctx.fill());
+    ctx.fillStyle = palette.voltaCore;
     ctx.beginPath();
-    ctx.arc(cx, cy, 2, 0, Math.PI * 2);
+    if (palette.hardEdges) ctx.rect(cx - 2, cy - 2, 4, 4);
+    else ctx.arc(cx, cy, 2, 0, Math.PI * 2);
     ctx.fill();
   }
   function sentinelShape(s: Sentinel, cx: number, cy: number) {
@@ -750,6 +761,8 @@ export function createLaberinto(
       ctx.closePath();
     } else if (s.kind === "patrulla") {
       ctx.rect(cx - 7, cy - 7, 14, 14);
+    } else if (palette.hardEdges) {
+      polygon(cx, cy, 7.5, 8, Math.PI / 8);
     } else {
       ctx.arc(cx, cy, 7, 0, Math.PI * 2);
     }
@@ -760,11 +773,11 @@ export function createLaberinto(
       const cx = px(x);
       const cy = py(y);
       const waiting = s.wait >= 0;
-      let color = s.color;
+      let color = palette.sentinels[s.kind];
       if (s.stunned) {
         const blink =
           overloadMs < BLINK_MS && Math.floor(overloadMs / 150) % 2 === 0;
-        color = blink ? "#FFFFFF" : STUNNED;
+        color = blink ? palette.stunnedBlink : palette.stunned;
       }
       ctx.globalAlpha = waiting ? 0.45 : 1;
       sentinelShape(s, cx, cy);
@@ -777,7 +790,7 @@ export function createLaberinto(
       } else if (s.kind === "eco") {
         ctx.strokeStyle = color;
         ctx.lineWidth = 3;
-        ctx.stroke();
+        lit(color, () => ctx.stroke());
       } else {
         ctx.fillStyle = color;
         ctx.globalAlpha *= 0.35;
@@ -785,22 +798,22 @@ export function createLaberinto(
         ctx.globalAlpha = waiting ? 0.45 : 1;
         ctx.strokeStyle = color;
         ctx.lineWidth = 2;
-        ctx.stroke();
+        lit(color, () => ctx.stroke());
       }
       // Ojo de barrido.
       const sweep = Math.sin(clock * 5 + s.home[0]) * 3;
-      ctx.fillStyle = s.stunned ? color : "#FFFFFF";
+      ctx.fillStyle = s.stunned ? color : palette.eye;
       ctx.fillRect(cx + sweep - 1.5, cy - 1, 3, 3);
       ctx.globalAlpha = 1;
     }
   }
   const touchInput = window.matchMedia(TOUCH_QUERY);
   function drawReadyScreen() {
-    ctx.fillStyle = "rgba(5, 6, 15, 0.78)";
+    ctx.fillStyle = palette.overlay;
     ctx.fillRect(0, 0, W, H);
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillStyle = YELLOW;
+    ctx.fillStyle = palette.title;
     ctx.font = "bold 40px monospace";
     ctx.fillText(
       touchInput.matches ? "TOCA PARA EMPEZAR" : "PULSA ESPACIO",
@@ -809,7 +822,7 @@ export function createLaberinto(
     );
     // En móvil el canvas se reduce mucho: letra mayor.
     ctx.font = touchInput.matches ? "26px monospace" : "16px monospace";
-    ctx.fillStyle = "#CFE9FF";
+    ctx.fillStyle = palette.hint;
     ctx.fillText(
       "RECOGE LOS BITS · ESQUIVA A LOS CENTINELAS",
       W / 2,
@@ -821,7 +834,8 @@ export function createLaberinto(
   }
   function draw() {
     const flash = clearMs > 0 && Math.floor(clearMs / 180) % 2 === 0;
-    drawMaze(flash ? "#FFFFFF" : maze.wall);
+    const wall = palette.walls[(level - 1) % palette.walls.length];
+    drawMaze(flash ? palette.flash : wall);
     drawItems();
     drawSentinels();
     drawVolta();
@@ -880,6 +894,11 @@ export function createLaberinto(
       lastTime = null;
       emitStats();
       setStatus("playing");
+    },
+    setSkin(skin) {
+      palette = LABERINTO_PALETTES[skin];
+      mazeCache.clear(); // fondo, muros y terminales cambian de color
+      draw();
     },
     destroy() {
       cancelAnimationFrame(frame);
