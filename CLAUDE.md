@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Arcade Vault: plataforma online para jugar y competir por la puntuación más alta. UI y textos en español.
 
-Implementado (specs en `specs/`): 01 portal visual retro, 02 home, 03 acerca + contacto, 04 integración Supabase, 05 asteroides, 06 leaderboard + tabla `games`, 07 tetris, 08 arkanoid, 09 snake, 11 controles táctiles.
+Implementado (specs en `specs/`): 01 portal visual retro, 02 home, 03 acerca + contacto, 04 integración Supabase, 05 asteroides, 06 leaderboard + tabla `games`, 07 tetris, 08 arkanoid, 09 snake, 11 controles táctiles, 12 apariencia gamepad, 13 ajolote, 14 laberinto neón (`laberinto-puntos`).
 
 ## Comandos
 
