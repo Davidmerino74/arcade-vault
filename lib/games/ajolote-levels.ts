@@ -74,7 +74,7 @@ export const LEVELS: readonly Level[] = [
     road(7, "combi", 1, 1.6, [3, 13]),
     road(8, "triciclo", -1, 1.4, [1, 8, 15]),
     road(9, "combi", 1, 1.3, [0, 9]),
-    road(10, "triciclo", -1, 1.1, [4, 11, 17]),
+    road(10, "triciclo", -1, 1.1, [1, 8, 14]),
   ],
   // 2 · Mercado: más vehículos y lirios cortos.
   [
@@ -166,6 +166,6 @@ export const LEVELS: readonly Level[] = [
     road(7, "triciclo", -1, 3.5, [2, 8, 15]),
     road(8, "camion", 1, 1.9, [3, 10, 16]),
     road(9, "combi", -1, 2.8, [0, 7, 13]),
-    road(10, "triciclo", 1, 2.2, [0, 5, 10, 15]),
+    road(10, "triciclo", 1, 2.2, [2, 7, 12, 17]),
   ],
 ];
