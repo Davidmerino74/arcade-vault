@@ -861,6 +861,13 @@ a {
     #0a0a18;
   filter: drop-shadow(0 0 10px rgba(0, 245, 255, 0.25));
 }
+.cover-ajolote {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect x='0' y='0' width='400' height='300' fill='%230a0a18' /%3E%3Crect x='22' y='14' width='62' height='30' fill='%230f3b2a' rx='8' stroke='%2300ff88' stroke-width='2'/%3E%3Crect x='120' y='14' width='62' height='30' fill='%230f3b2a' rx='8' stroke='%2300ff88' stroke-width='2'/%3E%3Crect x='218' y='14' width='62' height='30' fill='%230f3b2a' rx='8' stroke='%2300ff88' stroke-width='2'/%3E%3Crect x='316' y='14' width='62' height='30' fill='%230f3b2a' rx='8' stroke='%2300ff88' stroke-width='2'/%3E%3Crect x='0' y='54' width='400' height='128' fill='%2307283a' /%3E%3Cpath d='M24 70q8-5 16 0t16 0' fill='none' stroke='%2300f5ff' stroke-opacity='.4' stroke-width='2'/%3E%3Cpath d='M300 66q8-5 16 0t16 0' fill='none' stroke='%2300f5ff' stroke-opacity='.4' stroke-width='2'/%3E%3Cpath d='M52 166q8-5 16 0t16 0' fill='none' stroke='%2300f5ff' stroke-opacity='.4' stroke-width='2'/%3E%3Cpath d='M226 172q8-5 16 0t16 0' fill='none' stroke='%2300f5ff' stroke-opacity='.4' stroke-width='2'/%3E%3Cpath d='M352 120q8-5 16 0t16 0' fill='none' stroke='%2300f5ff' stroke-opacity='.4' stroke-width='2'/%3E%3Cpath d='M40 112H178L164 132H54Z' fill='%23b5642a'/%3E%3Cpath d='M66 112V92q43-30 86 0v20' fill='none' stroke='%23f5ff00' stroke-width='9'/%3E%3Ccircle cx='82' cy='80' r='5' fill='%23ff006e'/%3E%3Ccircle cx='109' cy='76' r='5' fill='%2300f5ff'/%3E%3Ccircle cx='136' cy='80' r='5' fill='%2300ff88'/%3E%3Cpath d='M268 146L310 131A42 26 0 1 0 310 161Z' fill='%2300a866' fill-opacity='1'/%3E%3Cpath d='M340 88L364 80A24 15 0 1 0 364 96Z' fill='%2300a866' fill-opacity='0.35'/%3E%3Cg transform='translate%28262 128%29'%3E%3Cpath d='M0 16q-4 30 30 26' fill='none' stroke='%23ff8fc0' stroke-width='12' stroke-linecap='round'/%3E%3Cpath d='M-10 8l-14 8M10 8l14 8M-9 24l-11 12M9 24l11 12' stroke='%23ff8fc0' stroke-width='6' stroke-linecap='round'/%3E%3Cellipse cx='0' cy='12' rx='13' ry='22' fill='%23ff8fc0'/%3E%3Cpath d='M-18-22l-20-12M-20-12h-24M-18-2l-20 10M18-22l20-12M20-12h24M18-2l20 10' stroke='%23ff006e' stroke-width='6' stroke-linecap='round'/%3E%3Cellipse cx='0' cy='-13' rx='25' ry='19' fill='%23ff8fc0'/%3E%3Ccircle cx='-12' cy='-18' r='4' fill='%230a0a18'/%3E%3Ccircle cx='12' cy='-18' r='4' fill='%230a0a18'/%3E%3Cpath d='M-8-6q8 7 16 0' fill='none' stroke='%230a0a18' stroke-width='2.5' stroke-linecap='round'/%3E%3C/g%3E%3Crect x='0' y='182' width='400' height='18' fill='%232a1f45' /%3E%3Crect x='20' y='248' width='28' height='4' fill='%23ffffff' fill-opacity='.25'/%3E%3Crect x='76' y='248' width='28' height='4' fill='%23ffffff' fill-opacity='.25'/%3E%3Crect x='132' y='248' width='28' height='4' fill='%23ffffff' fill-opacity='.25'/%3E%3Crect x='188' y='248' width='28' height='4' fill='%23ffffff' fill-opacity='.25'/%3E%3Crect x='244' y='248' width='28' height='4' fill='%23ffffff' fill-opacity='.25'/%3E%3Crect x='300' y='248' width='28' height='4' fill='%23ffffff' fill-opacity='.25'/%3E%3Crect x='356' y='248' width='28' height='4' fill='%23ffffff' fill-opacity='.25'/%3E%3Cpath d='M46 214h62q22 0 22 22v6H46Z' fill='%2300f5ff'/%3E%3Crect x='56' y='220' width='18' height='11' fill='%230a0a18' /%3E%3Crect x='82' y='220' width='18' height='11' fill='%230a0a18' /%3E%3Cpath d='M109 220q14 1 15 11h-15Z' fill='%230a0a18'/%3E%3Cpath d='M130 232l44-10v26l-44-8Z' fill='%23f5ff00' fill-opacity='.22'/%3E%3Crect x='232' y='260' width='96' height='30' fill='%23ff006e' rx='3'/%3E%3Crect x='332' y='268' width='30' height='22' fill='%23f5ff00' rx='5'/%3E%3Ccircle cx='64' cy='244' r='8' fill='%230a0a18' stroke='%23fff' stroke-opacity='.5' stroke-width='2'/%3E%3Ccircle cx='112' cy='244' r='8' fill='%230a0a18' stroke='%23fff' stroke-opacity='.5' stroke-width='2'/%3E%3Ccircle cx='252' cy='290' r='8' fill='%230a0a18' stroke='%23fff' stroke-opacity='.5' stroke-width='2'/%3E%3Ccircle cx='308' cy='290' r='8' fill='%230a0a18' stroke='%23fff' stroke-opacity='.5' stroke-width='2'/%3E%3Ccircle cx='346' cy='290' r='8' fill='%230a0a18' stroke='%23fff' stroke-opacity='.5' stroke-width='2'/%3E%3C/svg%3E")
+      center / contain no-repeat,
+    #0a0a18;
+  filter: drop-shadow(0 0 10px rgba(255, 0, 110, 0.25));
+}
 /* ===== detail screen ===== */
 .av-detail {
   display: grid;
@@ -936,6 +943,16 @@ a {
   color: var(--cyan);
   margin-top: 6px;
   text-shadow: 0 0 6px rgba(0, 245, 255, 0.5);
+}
+/* Las 5 estrellas de dificultad caben en una línea en móvil. */
+@media (max-width: 480px) {
+  .stat-strip > div {
+    padding: 12px 8px;
+  }
+  .stat-strip .v {
+    font-size: 12px;
+    white-space: nowrap;
+  }
 }
 .detail-actions {
   display: flex;
@@ -1138,11 +1155,12 @@ a {
   background: var(--green);
   box-shadow: 0 0 6px var(--green);
 }
-/* juegos con motor real (asteroides, tetris, arkanoid): canvas 4:3 dentro del CRT */
+/* juegos con motor real (asteroides, tetris, arkanoid, snake, ajolote): canvas 4:3 dentro del CRT */
 .asteroids-canvas,
 .tetris-canvas,
 .arkanoid-canvas,
-.snake-canvas {
+.snake-canvas,
+.ajolote-canvas {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -3632,9 +3650,7 @@ a {
     transform: rotate(360deg);
   }
 }
-
 /* ===== SPEC 11: pantalla de juego táctil ===== */
-
 /* Modal arriba y con scroll propio: el teclado virtual tapa la mitad inferior. */
 @media (hover: none) and (pointer: coarse) {
   .modal-bd {
@@ -3663,7 +3679,6 @@ a {
     margin-top: 10px;
   }
 }
-
 /* Pantalla de juego sin scroll. Next conserva ocultas las rutas visitadas
    (cacheComponents), así que :has() solo cuenta el reproductor visible. */
 @media (hover: none) and (pointer: coarse) {
@@ -3718,6 +3733,35 @@ a {
     padding: 6px 10px;
   }
 }
+/* Objetivos táctiles de 44px. El clip-path de .btn recorta el área pulsable,
+   así que los botones crecen y el HUD cede el relleno. Los chips de skin solo
+   amplían el área, sin mover el layout. */
+@media (hover: none) and (pointer: coarse) {
+  .hud-actions .btn,
+  .modal .btn,
+  .av-nav .hamburger {
+    min-height: 44px;
+  }
+  .gp-themer .swatch {
+    position: relative;
+  }
+  .gp-themer .swatch::after {
+    content: "";
+    position: absolute;
+    inset: -9px 0;
+  }
+}
+@media (hover: none) and (pointer: coarse) and (orientation: portrait) {
+  .player-hud {
+    row-gap: 6px;
+    padding-block: 4px;
+  }
+}
+@media (hover: none) and (pointer: coarse) and (orientation: landscape) {
+  .av-player .player-hud {
+    padding-block: 0;
+  }
+}
 
 /* Gestos del navegador: sin zoom, scroll, selección ni menú al jugar. */
 @media (hover: none) and (pointer: coarse) {
@@ -3739,7 +3783,6 @@ a {
     touch-action: none;
   }
 }
-
 /* Vertical: controles debajo del canvas. */
 @media (hover: none) and (pointer: coarse) and (orientation: portrait) {
   body:has(.av-player:not([style*="display: none"])) .av-nav {
@@ -3766,7 +3809,6 @@ a {
     width: min(100%, calc((100dvh - 380px) * 4 / 3));
   }
 }
-
 /* Horizontal: canvas centrado, limitado por alto, con los controles a los lados. */
 @media (hover: none) and (pointer: coarse) and (orientation: landscape) {
   .av-player {

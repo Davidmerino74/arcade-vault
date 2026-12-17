@@ -5,6 +5,7 @@ import { AsteroidsCanvas } from "@/components/games/asteroids-canvas";
 import { TetrisCanvas } from "@/components/games/tetris-canvas";
 import { ArkanoidCanvas } from "@/components/games/arkanoid-canvas";
 import { SnakeCanvas } from "@/components/games/snake-canvas";
+import { AjoloteCanvas } from "@/components/games/ajolote-canvas";
 import type { SkinId } from "@/lib/games/skins";
 export type GameStats = {
   score: number;
@@ -131,6 +132,18 @@ export const GAME_REGISTRY: Record<string, GameEntry> = {
     Canvas: SnakeCanvas,
     hud: { lives: false, lines: false, length: true },
     initial: { score: 0, level: 1, length: 3 },
+    skins: true,
+  },
+  ajolote: {
+    touch: [
+      LEFT,
+      { code: "ArrowUp", ariaLabel: "Arriba", zone: "pad" },
+      { code: "ArrowDown", ariaLabel: "Abajo", zone: "pad" },
+      RIGHT,
+    ],
+    Canvas: AjoloteCanvas,
+    hud: { lives: true, lines: false },
+    initial: { score: 0, lives: 3, level: 1 },
     skins: true,
   },
 };
