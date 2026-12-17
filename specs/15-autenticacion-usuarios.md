@@ -151,3 +151,22 @@ Antes de empezar: leer en `node_modules/next/dist/docs/` las guías `authenticat
 | Scores anónimos antiguos con un nombre que alguien registre después    | Se conservan sin ligar; asumido.                                                         |
 | Mismo email por contraseña y OAuth                                      | Supabase vincula identidades con email verificado; mismo perfil.                         |
 | `proxy.ts` afecta al prerender o a la latencia                         | `matcher` acotado y verificación en el paso 3.                                        |
+
+## Pendiente de verificar
+
+Implementados los 11 pasos; falta probar con cuentas reales (`npm run dev`). Con el SMTP por defecto, usar el correo de la cuenta Supabase y abrir los enlaces en el mismo navegador.
+
+- [ ] Activar Google en Supabase (`supabase/README.md`, sección 3). GitHub y email ya activados.
+- [ ] Revisar en el dashboard Redirect URLs y contraseña mínima 8.
+- [ ] Registro → "REVISA TU CORREO" sin sesión → confirmar → sesión abierta y fila en `profiles`.
+- [ ] Login → `/biblioteca` y nombre en el nav; recargar mantiene la sesión; `/auth` redirige.
+- [ ] Email sin confirmar muestra su error; un nombre ya ocupado se rechaza.
+- [ ] GitHub y Google piden nombre solo la primera vez.
+- [ ] "ELIGE TU NOMBRE" guarda el perfil.
+- [ ] Recuperación completa: correo → contraseña nueva → entrar con ella.
+- [ ] Guardar un score con sesión crea la fila con `user_id` y `username`.
+- [ ] Invitado con nombre registrado ve el error y puede cambiarlo.
+- [ ] "SALIR" con sesión real, en escritorio y móvil.
+- [ ] `/salon` sigue mostrando los scores anteriores.
+
+Al pasar todo: estado `Implementado`, commit y merge de la rama.

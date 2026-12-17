@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Arcade Vault: plataforma online para jugar y competir por la puntuación más alta. UI y textos en español.
 
-Implementado (specs en `specs/`): 01 portal visual retro, 02 home, 03 acerca + contacto, 04 integración Supabase, 05 asteroides, 06 leaderboard + tabla `games`, 07 tetris, 08 arkanoid, 09 snake, 11 controles táctiles, 12 apariencia gamepad, 13 ajolote, 14 laberinto neón (`laberinto-puntos`).
+Implementado (specs en `specs/`): 01 portal visual retro, 02 home, 03 acerca + contacto, 04 integración Supabase, 05 asteroides, 06 leaderboard + tabla `games`, 07 tetris, 08 arkanoid, 09 snake, 11 controles táctiles, 12 apariencia gamepad, 13 ajolote, 14 laberinto neón (`laberinto-puntos`), 15 autenticación (pendiente verificar criterios con cuentas reales).
 
 Pendiente: 10 mensajero neón (`mensajero-neon`), spec aprobada sin implementar.
 
@@ -30,7 +30,7 @@ Pendiente: 10 mensajero neón (`mensajero-neon`), spec aprobada sin implementar.
 
 ## Arquitectura
 
-- Rutas: `/`, `/biblioteca`, `/juegos/[id]`, `/juegos/[id]/jugar`, `/salon` (leaderboards), `/acerca`, `/auth`, `/api/health` (ping Supabase)
+- Rutas: `/`, `/biblioteca`, `/juegos/[id]`, `/juegos/[id]/jugar`, `/salon` (leaderboards), `/acerca`, `/auth` (+ `/auth/callback`, `/nombre`, `/recuperar`, `/nueva-contrasena`), `/api/health` (ping Supabase)
 - juegos están reflejados en el fichero references/implemented-games.md para cuando lo necesites consultar.
 - Clientes Supabase (`lib/supabase/`): `server.ts` (cookies, uno por request), `client.ts` (browser), `public.ts` (sin sesión; para funciones `"use cache"`).
 - Datos (`lib/data/games.ts`, `scores.ts`): `"use cache"` + `cacheTag("scores:<gameId>")`. `submitScore` (`app/juegos/[id]/jugar/actions.ts`) invalida con `revalidateTag(tag, { expire: 0 })`.
@@ -38,6 +38,7 @@ Pendiente: 10 mensajero neón (`mensajero-neon`), spec aprobada sin implementar.
 - Táctil (obligatorio en todo juego): `touch` en el registro, `press`/`release` en el motor (misma lógica que el teclado), "TOCA PARA EMPEZAR" con `TOUCH_QUERY` (`lib/games/touch.ts`), gamepad (cruceta + A/B, SPEC 12) en `components/games/touch-controls.tsx`. Sin scroll en 375×667 y 667×375.
 - Migraciones `supabase/migrations/`: una por juego nuevo (fila en `games`, política de scores).
 - Skins (`clasico` default, `neon`, `retro`): base en `lib/games/skins.ts`, paletas en `lib/games/<juego>-skins.ts`, selector `components/games/skin-picker.tsx` + hook `use-skin.ts`. Estado por juego en `references/game-with-themes.md` (tetris pendiente).
+- Auth (SPEC 15): Supabase (email, Google, GitHub; PKCE por `/auth/callback`). `proxy.ts` refresca sesión. Cliente: `components/auth/use-session.ts` (layout estático); servidor: `getClaims()`. Perfil `profiles.username` único e inmutable; `scores.user_id`; RLS reserva nombres registrados a su dueño. Helpers en `lib/auth/`. Dashboard: `supabase/README.md`. Rutas públicas todas.
 - Contacto: `app/acerca/actions.ts` + `lib/contact.ts` (Resend).
 - `references/` (`started-games/`, `templates/`, `source-assets/`, `gamepad-assets/`): material de partida/diseño, solo lectura; el hook lo ignora. Excepciones escribibles (estado): `game-suggestions-todo.md` (`game-planner`), `game-with-themes.md` (`skin-designer`).
 
