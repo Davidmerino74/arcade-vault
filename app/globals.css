@@ -3919,3 +3919,39 @@ a {
     --reserved: 116px;
   }
 }
+/* ===== auth: estados ===== */
+.btn:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.form-error {
+  margin: 0 0 12px;
+  font-family: var(--pixel);
+  font-size: 9px;
+  line-height: 1.7;
+  color: #ff3b3b;
+}
+.field-hint {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-faint);
+}
+.auth-notice {
+  text-align: center;
+  margin-top: 22px;
+}
+.auth-notice h3 {
+  margin: 0 0 14px;
+  font-family: var(--pixel);
+  font-size: 13px;
+  color: var(--green);
+  text-shadow: 0 0 8px var(--green);
+}
+.auth-notice p {
+  margin: 0 0 20px;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-dim);
+  overflow-wrap: anywhere;
+}
