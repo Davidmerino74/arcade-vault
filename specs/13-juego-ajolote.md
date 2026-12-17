@@ -1,6 +1,6 @@
 # SPEC 13 — Juego Ajolote
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 06, SPEC 09, SPEC 11, SPEC 12
 > **Fecha:** 2026-12-17
 > **Objetivo:** Añadir el juego original AJOLOTE (id `ajolote`), jugable en `/juegos/ajolote/jugar`, donde un ajolote cruza una calzada y un canal nocturnos hasta sus refugios, con HUD, controles táctiles y leaderboard real.
