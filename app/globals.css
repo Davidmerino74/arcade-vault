@@ -944,6 +944,16 @@ a {
   margin-top: 6px;
   text-shadow: 0 0 6px rgba(0, 245, 255, 0.5);
 }
+/* Las 5 estrellas de dificultad caben en una línea en móvil. */
+@media (max-width: 480px) {
+  .stat-strip > div {
+    padding: 12px 8px;
+  }
+  .stat-strip .v {
+    font-size: 12px;
+    white-space: nowrap;
+  }
+}
 .detail-actions {
   display: flex;
   gap: 12px;
@@ -3640,9 +3650,7 @@ a {
     transform: rotate(360deg);
   }
 }
-
 /* ===== SPEC 11: pantalla de juego táctil ===== */
-
 /* Modal arriba y con scroll propio: el teclado virtual tapa la mitad inferior. */
 @media (hover: none) and (pointer: coarse) {
   .modal-bd {
@@ -3671,7 +3679,6 @@ a {
     margin-top: 10px;
   }
 }
-
 /* Pantalla de juego sin scroll. Next conserva ocultas las rutas visitadas
    (cacheComponents), así que :has() solo cuenta el reproductor visible. */
 @media (hover: none) and (pointer: coarse) {
@@ -3726,6 +3733,35 @@ a {
     padding: 6px 10px;
   }
 }
+/* Objetivos táctiles de 44px. El clip-path de .btn recorta el área pulsable,
+   así que los botones crecen y el HUD cede el relleno. Los chips de skin solo
+   amplían el área, sin mover el layout. */
+@media (hover: none) and (pointer: coarse) {
+  .hud-actions .btn,
+  .modal .btn,
+  .av-nav .hamburger {
+    min-height: 44px;
+  }
+  .gp-themer .swatch {
+    position: relative;
+  }
+  .gp-themer .swatch::after {
+    content: "";
+    position: absolute;
+    inset: -9px 0;
+  }
+}
+@media (hover: none) and (pointer: coarse) and (orientation: portrait) {
+  .player-hud {
+    row-gap: 6px;
+    padding-block: 4px;
+  }
+}
+@media (hover: none) and (pointer: coarse) and (orientation: landscape) {
+  .av-player .player-hud {
+    padding-block: 0;
+  }
+}
 
 /* Gestos del navegador: sin zoom, scroll, selección ni menú al jugar. */
 @media (hover: none) and (pointer: coarse) {
@@ -3747,7 +3783,6 @@ a {
     touch-action: none;
   }
 }
-
 /* Vertical: controles debajo del canvas. */
 @media (hover: none) and (pointer: coarse) and (orientation: portrait) {
   body:has(.av-player:not([style*="display: none"])) .av-nav {
@@ -3774,7 +3809,6 @@ a {
     width: min(100%, calc((100dvh - 380px) * 4 / 3));
   }
 }
-
 /* Horizontal: canvas centrado, limitado por alto, con los controles a los lados. */
 @media (hover: none) and (pointer: coarse) and (orientation: landscape) {
   .av-player {

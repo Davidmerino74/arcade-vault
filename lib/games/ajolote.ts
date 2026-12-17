@@ -13,6 +13,8 @@ import {
   type Lane,
   type LaneItem,
 } from "./ajolote-levels";
+import { AJOLOTE_PALETTES, type Shape } from "./ajolote-skins";
+import { DEFAULT_SKIN } from "./skins";
 import { TOUCH_QUERY } from "./touch";
 import type { GameHandle } from "./registry";
 export type AjoloteStatus = "ready" | "playing" | "paused" | "over";
@@ -43,35 +45,6 @@ const MAX_SCORE = 999999;
 const LILY_CYCLE = 4.5;
 const LILY_WARN = 2.4;
 const LILY_SUNK = 3;
-const COLORS = {
-  night: "#0a0a18",
-  water: "#07283a",
-  ripple: "rgba(0, 245, 255, 0.18)",
-  safe: "#2a1f45",
-  lane: "rgba(255, 255, 255, 0.16)",
-  refuge: "#0f3b2a",
-  refugeEdge: "#00ff88",
-  boat: "#b5642a",
-  arch: "#f5ff00",
-  flowers: ["#ff006e", "#00f5ff", "#00ff88"],
-  lily: "#00a866",
-  lilySunk: "rgba(0, 168, 102, 0.3)",
-  triciclo: "#f5ff00",
-  combi: "#00f5ff",
-  camion: "#ff006e",
-  cab: "#f5ff00",
-  wheel: "#05050c",
-  rim: "rgba(255, 255, 255, 0.5)",
-  skin: "#ff8fc0",
-  gills: "#ff006e",
-  eye: "#0a0a18",
-  death: "#ff006e",
-  timeOk: "#00ff88",
-  timeLow: "#ff006e",
-  overlay: "rgba(5, 5, 12, 0.78)",
-  title: "#f5ff00",
-  hint: "#c8d0ff",
-};
 type Direction = { dx: number; dy: number };
 const UP: Direction = { dx: 0, dy: -1 };
 const DOWN: Direction = { dx: 0, dy: 1 };
@@ -95,6 +68,7 @@ export function createAjolote(
   const context = canvas.getContext("2d");
   if (!context) throw new Error("Canvas 2D no disponible");
   const ctx: CanvasRenderingContext2D = context;
+  let palette = AJOLOTE_PALETTES[DEFAULT_SKIN];
   let status: AjoloteStatus = "ready";
   let score = 0;
   let lives = START_LIVES;
@@ -349,19 +323,20 @@ export function createAjolote(
   ) {
     ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.roundRect(px, py, w, h, radius);
+    ctx.roundRect(px, py, w, h, palette.hardEdges ? 0 : radius);
     ctx.fill();
   }
   function disc(px: number, py: number, r: number, color: string) {
     ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.arc(px, py, r, 0, Math.PI * 2);
+    if (palette.hardEdges) ctx.rect(px - r, py - r, r * 2, r * 2);
+    else ctx.arc(px, py, r, 0, Math.PI * 2);
     ctx.fill();
   }
   function line(points: number[], color: string, width: number) {
     ctx.strokeStyle = color;
     ctx.lineWidth = width;
-    ctx.lineCap = "round";
+    ctx.lineCap = palette.hardEdges ? "square" : "round";
     ctx.beginPath();
     for (let i = 0; i < points.length; i += 4) {
       ctx.moveTo(points[i], points[i + 1]);
@@ -369,46 +344,88 @@ export function createAjolote(
     }
     ctx.stroke();
   }
+  // Brillo para lo que se dibuje dentro. shadowBlur ignora la transformación.
+  function lit(color: string, paint: () => void) {
+    if (!palette.glow) return paint();
+    ctx.shadowColor = color;
+    ctx.shadowBlur = (palette.glow * canvas.width) / W;
+    paint();
+    ctx.shadowBlur = 0;
+  }
+  // Contorna el trazado actual si la forma lo pide.
+  function edge(shape: Shape, dashed = false) {
+    if (!shape.stroke) return;
+    ctx.strokeStyle = shape.stroke;
+    ctx.lineWidth = 2;
+    if (dashed) ctx.setLineDash([4, 4]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
   function drawBackground() {
-    box(0, 0, W, H, COLORS.night);
-    box(0, CELL, W, CELL * (MEDIAN_ROW - 1), COLORS.water);
-    box(0, MEDIAN_ROW * CELL, W, CELL, COLORS.safe);
-    box(0, START_ROW * CELL, W, CELL, COLORS.safe);
+    box(0, 0, W, H, palette.night);
+    box(0, CELL, W, CELL * (MEDIAN_ROW - 1), palette.water);
+    box(0, MEDIAN_ROW * CELL, W, CELL, palette.safe);
+    box(0, START_ROW * CELL, W, CELL, palette.safe);
+    if (palette.safeEdge) {
+      for (const r of [MEDIAN_ROW, MEDIAN_ROW + 1, START_ROW]) {
+        box(0, r * CELL - 1, W, 2, palette.safeEdge);
+      }
+    }
     for (let r = 1; r < MEDIAN_ROW; r++) {
       const drift = (clock * (r % 2 === 0 ? -8 : 8)) % 96;
       for (let px = -96 + drift + r * 23; px < W; px += 96) {
-        line([px, r * CELL + 30, px + 14, r * CELL + 30], COLORS.ripple, 2);
+        line([px, r * CELL + 30, px + 14, r * CELL + 30], palette.ripple, 2);
       }
     }
     for (let r = MEDIAN_ROW + 2; r < START_ROW; r++) {
-      for (let px = 6; px < W; px += 52) box(px, r * CELL, 24, 2, COLORS.lane);
+      for (let px = 6; px < W; px += 52) box(px, r * CELL, 24, 2, palette.lane);
     }
   }
   function drawRefuges() {
     REFUGES.forEach((col, i) => {
-      box(col * CELL + 2, 4, CELL * 2 - 4, CELL - 8, COLORS.refuge, 8);
-      ctx.strokeStyle = COLORS.refugeEdge;
-      ctx.lineWidth = 2;
-      ctx.stroke();
+      box(col * CELL + 2, 4, CELL * 2 - 4, CELL - 8, palette.refuge, 8);
+      lit(palette.refugeEdge, () =>
+        edge({ fill: palette.refuge, stroke: palette.refugeEdge }),
+      );
       if (filled[i]) drawFrog(col * CELL + CELL, CELL / 2, DOWN, false, 0.8);
     });
   }
-  function drawLily(px: number, py: number, color: string) {
-    ctx.fillStyle = color;
+  function drawLily(px: number, py: number, shape: Shape, sunk: boolean) {
+    ctx.fillStyle = shape.fill;
     ctx.beginPath();
     ctx.moveTo(px, py);
-    ctx.ellipse(px, py, 19, 15, 0, 0.45, Math.PI * 2 - 0.45);
+    if (palette.hardEdges) {
+      // Octógono con la muesca hacia la derecha.
+      for (const [dx, dy] of [
+        [19, 7],
+        [9, 15],
+        [-9, 15],
+        [-19, 6],
+        [-19, -6],
+        [-9, -15],
+        [9, -15],
+        [19, -7],
+      ]) {
+        ctx.lineTo(px + dx, py + dy);
+      }
+    } else {
+      ctx.ellipse(px, py, 19, 15, 0, 0.45, Math.PI * 2 - 0.45);
+    }
+    ctx.closePath();
     ctx.fill();
+    edge(shape, sunk);
   }
   function drawBoat(px: number, py: number, width: number) {
     const w = width * CELL;
-    ctx.fillStyle = COLORS.boat;
+    ctx.fillStyle = palette.boat.fill;
     ctx.beginPath();
     ctx.moveTo(px + 2, py + 10);
     ctx.lineTo(px + w - 2, py + 10);
     ctx.lineTo(px + w - 12, py + 34);
     ctx.lineTo(px + 12, py + 34);
+    ctx.closePath();
     ctx.fill();
+    lit(palette.boat.stroke ?? palette.boat.fill, () => edge(palette.boat));
     // Arco pintado, a un lado para no tapar al pasajero.
     line(
       [
@@ -421,17 +438,17 @@ export function createAjolote(
         px + w - 8,
         py + 10,
       ],
-      COLORS.arch,
+      palette.arch,
       3,
     );
     for (let i = 0; i < width; i++) {
-      disc(px + i * CELL + CELL / 2, py + 27, 3, COLORS.flowers[i % 3]);
+      disc(px + i * CELL + CELL / 2, py + 27, 3, palette.flowers[i % 3]);
     }
   }
   function drawWheels(px: number, py: number, xs: number[]) {
     for (const wx of xs) {
-      disc(px + wx, py + 32, 5, COLORS.wheel);
-      ctx.strokeStyle = COLORS.rim;
+      disc(px + wx, py + 32, 5, palette.wheel);
+      ctx.strokeStyle = palette.rim;
       ctx.lineWidth = 1.5;
       ctx.stroke();
     }
@@ -444,18 +461,18 @@ export function createAjolote(
     ctx.translate(lane.dir === 1 ? px : px + w, py);
     ctx.scale(lane.dir, 1);
     if (lane.kind === "camion") {
-      box(2, 8, w - 36, 22, COLORS.camion, 3);
-      box(w - 31, 13, 28, 17, COLORS.cab, 5);
-      box(w - 16, 16, 10, 6, COLORS.wheel);
+      lit(palette.camion, () => box(2, 8, w - 36, 22, palette.camion, 3));
+      box(w - 31, 13, 28, 17, palette.cab, 5);
+      box(w - 16, 16, 10, 6, palette.wheel);
       drawWheels(0, 0, [14, 36, w - 16]);
     } else if (lane.kind === "combi") {
-      box(3, 9, w - 6, 21, COLORS.combi, 6);
-      for (const wx of [10, 30, 50]) box(wx, 13, 14, 8, COLORS.wheel, 2);
+      lit(palette.combi, () => box(3, 9, w - 6, 21, palette.combi, 6));
+      for (const wx of [10, 30, 50]) box(wx, 13, 14, 8, palette.wheel, 2);
       drawWheels(0, 0, [18, w - 18]);
     } else {
-      box(20, 17, 16, 13, COLORS.triciclo, 3);
-      line([8, 30, 16, 14, 16, 14, 26, 30], COLORS.triciclo, 3);
-      disc(16, 10, 5, COLORS.combi);
+      lit(palette.triciclo, () => box(20, 17, 16, 13, palette.triciclo, 3));
+      line([8, 30, 16, 14, 16, 14, 26, 30], palette.triciclo, 3);
+      disc(16, 10, 5, palette.rider);
       drawWheels(0, 0, [9, 30]);
     }
     ctx.restore();
@@ -470,10 +487,10 @@ export function createAjolote(
         } else if (lane.kind === "lirio") {
           const phase = lilyPhase(lane, i);
           const blink = phase >= LILY_WARN && Math.floor(phase * 10) % 2 === 0;
-          const color =
-            phase >= LILY_SUNK || blink ? COLORS.lilySunk : COLORS.lily;
+          const sunk = phase >= LILY_SUNK || blink;
+          const shape = sunk ? palette.lilySunk : palette.lily;
           for (let c = 0; c < item.width; c++) {
-            drawLily(px + c * CELL + CELL / 2, py + CELL / 2, color);
+            drawLily(px + c * CELL + CELL / 2, py + CELL / 2, shape, sunk);
           }
         } else {
           drawVehicle(lane, px, item.width);
@@ -493,25 +510,31 @@ export function createAjolote(
     ctx.translate(cx, cy);
     ctx.rotate(Math.atan2(dir.dx, -dir.dy));
     ctx.scale(size, size);
-    line([0, 8, 0, 14, 0, 14, 7, 17], COLORS.skin, 6); // cola
     const reach = jumping ? 15 : 11;
-    line(
-      [-4, 1, -reach, 5, 4, 1, reach, 5, -4, 9, -reach, 13, 4, 9, reach, 13],
-      COLORS.skin,
-      3,
-    );
-    box(-7, -4, 14, 18, COLORS.skin, 7);
-    line(
-      [
-        -7, -13, -16, -18, -8, -9, -18, -9, -7, -5, -15, -1, 7, -13, 16, -18, 8,
-        -9, 18, -9, 7, -5, 15, -1,
-      ],
-      COLORS.gills,
-      3,
-    );
-    box(-11, -17, 22, 16, COLORS.skin, 8);
-    disc(-5, -11, 2, COLORS.eye);
-    disc(5, -11, 2, COLORS.eye);
+    // `grow` engorda cada pieza: sirve para pintar primero la silueta.
+    const body = (skin: string, gills: string, grow: number) => {
+      line([0, 8, 0, 14, 0, 14, 7, 17], skin, 6 + grow * 2); // cola
+      line(
+        [-4, 1, -reach, 5, 4, 1, reach, 5, -4, 9, -reach, 13, 4, 9, reach, 13],
+        skin,
+        3 + grow * 2,
+      );
+      box(-7 - grow, -4 - grow, 14 + grow * 2, 18 + grow * 2, skin, 7);
+      line(
+        [
+          -7, -13, -16, -18, -8, -9, -18, -9, -7, -5, -15, -1, 7, -13, 16, -18,
+          8, -9, 18, -9, 7, -5, 15, -1,
+        ],
+        gills,
+        3 + grow * 2,
+      );
+      box(-11 - grow, -17 - grow, 22 + grow * 2, 16 + grow * 2, skin, 8);
+    };
+    const { outline } = palette;
+    if (outline) lit(palette.skin, () => body(outline, outline, 2)); // halo + borde
+    body(palette.skin, palette.gills, 0);
+    disc(-5, -11, 2, palette.eye);
+    disc(5, -11, 2, palette.eye);
     ctx.restore();
   }
   function drawActor() {
@@ -522,31 +545,45 @@ export function createAjolote(
       drawFrog(cx, cy, facing, jump !== null);
       return;
     }
-    line(
-      [cx - 13, cy - 13, cx + 13, cy + 13, cx + 13, cy - 13, cx - 13, cy + 13],
-      COLORS.death,
-      5,
+    lit(palette.death, () =>
+      line(
+        [
+          cx - 13,
+          cy - 13,
+          cx + 13,
+          cy + 13,
+          cx + 13,
+          cy - 13,
+          cx - 13,
+          cy + 13,
+        ],
+        palette.death,
+        5,
+      ),
     );
   }
   function drawTimeBar() {
     const ratio = timeLeft / roundTime();
-    const color = ratio > 0.3 ? COLORS.timeOk : COLORS.timeLow;
+    const color = ratio > 0.3 ? palette.timeOk : palette.timeLow;
     box(0, H - 5, W * ratio, 5, color);
   }
   const touchInput = window.matchMedia(TOUCH_QUERY);
   function drawReadyScreen() {
-    box(0, 0, W, H, COLORS.overlay);
+    box(0, 0, W, H, palette.overlay);
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillStyle = COLORS.title;
+    ctx.fillStyle = palette.title;
     ctx.font = "bold 40px monospace";
-    ctx.fillText(
-      touchInput.matches ? "TOCA PARA EMPEZAR" : "PULSA ESPACIO",
-      W / 2,
-      H / 2 - 10,
+    lit(palette.title, () =>
+      ctx.fillText(
+        touchInput.matches ? "TOCA PARA EMPEZAR" : "PULSA ESPACIO",
+        W / 2,
+        H / 2 - 10,
+      ),
     );
-    ctx.font = "16px monospace";
-    ctx.fillStyle = COLORS.hint;
+    // En móvil el canvas se reduce a menos de la mitad: letra mayor.
+    ctx.font = touchInput.matches ? "28px monospace" : "16px monospace";
+    ctx.fillStyle = palette.hint;
     ctx.fillText("LLENA LOS 4 REFUGIOS", W / 2, H / 2 + 40);
     if (touchInput.matches) return;
     ctx.fillText("← ↑ → ↓  /  W A S D  SALTAR", W / 2, H / 2 + 68);
@@ -612,6 +649,10 @@ export function createAjolote(
       lastTime = null;
       emitStats();
       setStatus("playing");
+    },
+    setSkin(skin) {
+      palette = AJOLOTE_PALETTES[skin];
+      draw();
     },
     destroy() {
       cancelAnimationFrame(frame);

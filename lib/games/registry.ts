@@ -144,5 +144,6 @@ export const GAME_REGISTRY: Record<string, GameEntry> = {
     Canvas: AjoloteCanvas,
     hud: { lives: true, lines: false },
     initial: { score: 0, lives: 3, level: 1 },
+    skins: true,
   },
 };

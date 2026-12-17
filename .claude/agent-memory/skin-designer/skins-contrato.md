@@ -16,4 +16,7 @@ Infra creada con asteroides; reutilizar en los demás juegos.
 
 - Arkanoid: clasico = spritesheet original (`art: null`); neon/retro por código. Retro diferencia bloques con tono + franja. Sprites clasico gris/rojo/magenta quedan < 3:1 sobre negro (media): no se rediseñó, pendiente de decisión del usuario.
 
+- Ajolote: neon/retro = peligros macizos, apoyos huecos con contorno, silueta oscura en el jugador. retro 6 tonos (ámbar = peligro). clasico sin tocar: ajolote sobre trajinera (2.06) y lirio (1.46) < 3:1, pendiente de decisión del usuario.
+- El hook de lint pasa `let palette` a `const` si la reasignación (setSkin) aún no existe: añadir ambas en orden o revisar al final (el build falla).
+
 **How to apply:** paletas aún sin revisión visual ni opinión del usuario.

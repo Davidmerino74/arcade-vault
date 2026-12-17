@@ -12,3 +12,4 @@ El aspecto actual de cada juego es la base de `clásico`, pero no cuenta como �
 | tetris     | TETRIS     | —       | —    | —     |       |
 | arkanoid   | ARKANOID   | ✅      | ✅   | ✅    | 2026-12-16 |
 | snake      | SNAKE      | ✅      | ✅   | ✅    | 2026-12-16 |
+| ajolote    | AJOLOTE    | ✅      | ✅   | ✅    | 2026-12-17 |

@@ -1,0 +1,2 @@
+- [Emulación Playwright en Windows](playwright-emulacion.md) — usar newContext; taps x1.49 por escala 150%
+- [Layout de juego en móvil](layout-juego-movil.md) — clip-path de .btn, alto justo, texto de canvas >= 28px
