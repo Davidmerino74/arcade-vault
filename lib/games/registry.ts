@@ -6,6 +6,7 @@ import { TetrisCanvas } from "@/components/games/tetris-canvas";
 import { ArkanoidCanvas } from "@/components/games/arkanoid-canvas";
 import { SnakeCanvas } from "@/components/games/snake-canvas";
 import { AjoloteCanvas } from "@/components/games/ajolote-canvas";
+import { LaberintoPuntosCanvas } from "@/components/games/laberinto-puntos-canvas";
 import type { SkinId } from "@/lib/games/skins";
 export type GameStats = {
   score: number;
@@ -142,6 +143,18 @@ export const GAME_REGISTRY: Record<string, GameEntry> = {
       RIGHT,
     ],
     Canvas: AjoloteCanvas,
+    hud: { lives: true, lines: false },
+    initial: { score: 0, lives: 3, level: 1 },
+    skins: true,
+  },
+  "laberinto-puntos": {
+    touch: [
+      LEFT,
+      { code: "ArrowUp", ariaLabel: "Arriba", zone: "pad" },
+      { code: "ArrowDown", ariaLabel: "Abajo", zone: "pad" },
+      RIGHT,
+    ],
+    Canvas: LaberintoPuntosCanvas,
     hud: { lives: true, lines: false },
     initial: { score: 0, lives: 3, level: 1 },
     skins: true,
