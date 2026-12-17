@@ -10,6 +10,8 @@ Arcade Vault: plataforma online para jugar y competir por la puntuación más al
 
 Implementado (specs en `specs/`): 01 portal visual retro, 02 home, 03 acerca + contacto, 04 integración Supabase, 05 asteroides, 06 leaderboard + tabla `games`, 07 tetris, 08 arkanoid, 09 snake, 11 controles táctiles, 12 apariencia gamepad, 13 ajolote, 14 laberinto neón (`laberinto-puntos`).
 
+Pendiente: 10 mensajero neón (`mensajero-neon`), spec aprobada sin implementar.
+
 ## Comandos
 
 - `npm run dev` / `build` / `start` / `lint` / `format` (Prettier)
@@ -35,24 +37,33 @@ Implementado (specs en `specs/`): 01 portal visual retro, 02 home, 03 acerca + c
 - Juegos: motor puro en `lib/games/<juego>.ts`, canvas en `components/games/<juego>-canvas.tsx`, registro en `lib/games/registry.ts` (`GAME_REGISTRY`; contrato `GameHandle`, `GameStats`, `GameCanvasProps`; flags `hud` y botones `touch` por juego). `games.playable` (BD) = acepta scores; registry = tiene motor. Ambos deben coincidir.
 - Táctil (obligatorio en todo juego): `touch` en el registro, `press`/`release` en el motor (misma lógica que el teclado), "TOCA PARA EMPEZAR" con `TOUCH_QUERY` (`lib/games/touch.ts`), gamepad (cruceta + A/B, SPEC 12) en `components/games/touch-controls.tsx`. Sin scroll en 375×667 y 667×375.
 - Migraciones `supabase/migrations/`: una por juego nuevo (fila en `games`, política de scores).
+- Skins (`clasico` default, `neon`, `retro`): base en `lib/games/skins.ts`, paletas en `lib/games/<juego>-skins.ts`, selector `components/games/skin-picker.tsx` + hook `use-skin.ts`. Estado por juego en `references/game-with-themes.md` (tetris pendiente).
 - Contacto: `app/acerca/actions.ts` + `lib/contact.ts` (Resend).
-- `references/` (`started-games/`, `templates/`, `source-assets/`): material de partida/diseño, solo lectura; el hook lo ignora.
+- `references/` (`started-games/`, `templates/`, `source-assets/`, `gamepad-assets/`): material de partida/diseño, solo lectura; el hook lo ignora. Excepciones escribibles (estado): `game-suggestions-todo.md` (`game-planner`), `game-with-themes.md` (`skin-designer`).
 
 ## Skills y workflow
 
-Spec Driven Design (skills de `Klerith/fernando-skills`, ver `skills-lock.json`):
+Spec Driven Design. Skills de invocación manual (`/nombre`), definidas en `.claude/skills/<nombre>/SKILL.md`:
 
-- `/spec` → crea `specs/NN-slug.md`. `/spec-impl` → implementa por pasos. Config en `specs/.spec-config.yml` (`AutoCreateBranch: true`, `AutoCommitSteps: false`).
-- `/add-game <carpeta de references/started-games o descripción>` → genera la spec de un juego nuevo (motor + HUD + leaderboard, patrón SPEC 05/06; ver `.claude/skills/add-game/patron.md`). Después implementar con `/spec-impl-game`.
-- `/spec-impl-game <NN-juego-id>` → mismo flujo que `/spec-impl` (lee su `SKILL.md`) y al terminar lanza en serie `skin-designer` → `mobile-porter` → `game-performance-booster` sobre el juego. Solo specs de juego.
-- Agente `game-planner` (`.claude/agents/`) → decide qué juego nuevo encaja; memoria propia (`memory: project`) + To Do en `references/game-suggestions-todo.md` (única excepción escribible en `references/`). Flujo: `game-planner` → `/add-game` → `/spec-impl-game`.
-- Agente `game-jam` (`.claude/agents/`) → recibe un tema e inventa 1 juego; escribe 2–3 specs variantes + README en `specs/game-jam/<id>/` (solo ahí). Elegir una, copiarla a `specs/NN-juego-<id>.md` y `/spec-impl-game`.
-- Agente `skin-designer` (`.claude/agents/`) → aplica skins `clasico` (default), `neon` y `retro` (modo oscuro) a **un** juego, el que se le indique; nunca a todos. Estado en `references/game-with-themes.md` (escribible por él).
-- Agente `mobile-porter` (`.claude/agents/`) → audita con Playwright y corrige la vista en escritorio y móvil (ref. SPEC 11). `@mobile-porter [ruta o juego]`.
-- Agente `game-performance-booster` (`.claude/agents/`) → recibe el id de **un** juego, mide FPS y desplazamientos de pantalla con Playwright y corrige el renderizado. `@game-performance-booster <id>`.
+- `/spec` → crea `specs/NN-slug.md`. `/spec-impl` → implementa por pasos. Ambas de `Klerith/fernando-skills` (`skills-lock.json`). Config en `specs/.spec-config.yml` (`AutoCreateBranch: true`, `AutoCommitSteps: false`).
+- `/add-game <carpeta de references/started-games o descripción>` → spec de juego nuevo.
+- `/spec-impl-game <NN-juego-id>` → implementa la spec del juego y lanza en serie `skin-designer` → `mobile-porter` → `game-performance-booster`.
 - Usa siempre `/frontend-design` para diseñar interfaz de usuario.
+
+Flujo juego nuevo: `game-planner` → `/add-game` → `/spec-impl-game`. Alternativa: `game-jam` → copiar la variante elegida a `specs/NN-juego-<id>.md` → `/spec-impl-game`.
+
+Agentes (definición y detalle en `.claude/agents/<nombre>.md`; memoria en `.claude/agent-memory/<nombre>/`):
+
+| Agente                     | Qué hace                                                 |
+| -------------------------- | -------------------------------------------------------- |
+| `game-planner`             | Decide qué juego nuevo encaja y lleva el To Do           |
+| `game-jam`                 | Tema → 1 juego, 2–3 specs variantes en `specs/game-jam/` |
+| `skin-designer`            | Aplica las skins a **un** juego                          |
+| `mobile-porter`            | Audita y corrige la vista en escritorio y móvil          |
+| `game-performance-booster` | Mide y corrige el rendimiento de **un** juego            |
 
 ## Tooling Claude
 
 - Hook `PostToolUse` (`Write|Edit`) → `.claude/hooks/format-lint.mjs`: Prettier, quita líneas en blanco, ESLint. Ignora `node_modules`, `.next`, `references`, `.git`.
 - MCP `supabase` en `.mcp.json` (migraciones, SQL, tipos, advisors).
+- MCP Playwright (no está en `.mcp.json`; configurarlo aparte): lo usan `mobile-porter` y `game-performance-booster`.
