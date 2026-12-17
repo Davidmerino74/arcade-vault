@@ -309,6 +309,31 @@ a {
     display: inline-flex;
   }
 }
+.av-nav .auth-btn.pending {
+  visibility: hidden;
+}
+.av-nav .user-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: 16px;
+}
+.av-nav .user-name,
+.av-mobile-panel .panel-user {
+  font-family: var(--pixel);
+  font-size: 10px;
+  color: var(--cyan);
+  white-space: nowrap;
+}
+.av-mobile-panel .panel-user {
+  padding: 14px 12px;
+}
+/* En móvil el nombre y SALIR viven en el panel. */
+@media (max-width: 840px) {
+  .av-nav .user-box {
+    display: none;
+  }
+}
 /* 375 px: logo, sesión y menú caben sin ensanchar la página */
 @media (max-width: 480px) {
   .av-nav {
