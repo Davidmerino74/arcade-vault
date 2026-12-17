@@ -71,11 +71,21 @@ export function createArkanoid(
   let sheetReady = false;
   sheet.onload = () => {
     sheetReady = true;
+    invalidateLayer();
     draw();
   };
   sheet.onerror = () => console.error("No se pudo cargar el spritesheet");
   sheet.src = SPRITESHEET_URL;
   // Lógica en 800×600; el bitmap sigue el tamaño en pantalla × devicePixelRatio.
+  let scale = 1; // px de bitmap por px lógico
+  // Fondo, muro y bloques solo cambian al romper uno: se cachean en una capa.
+  const layer = document.createElement("canvas");
+  const layerCtx = layer.getContext("2d");
+  let layerStale = true;
+  function invalidateLayer() {
+    layerStale = true;
+  }
+  layer.addEventListener("contextrestored", invalidateLayer);
   function resize() {
     const cssWidth = Math.min(
       canvas.clientWidth,
@@ -86,7 +96,9 @@ export function createArkanoid(
     if (canvas.width === width && canvas.height === height) return;
     canvas.width = width; // borra el canvas y resetea el contexto
     canvas.height = height;
-    ctx.setTransform(width / W, 0, 0, height / H, 0, 0);
+    scale = width / W;
+    ctx.setTransform(scale, 0, 0, height / H, 0, 0);
+    invalidateLayer();
     draw();
   }
   const paddle = {
@@ -147,6 +159,7 @@ export function createArkanoid(
       alive: true,
     }));
     explosions = [];
+    invalidateLayer();
     placeBall();
   }
   function initGame() {
@@ -244,7 +257,7 @@ export function createArkanoid(
   function glow(art: ArkanoidArt, color: string) {
     if (!art.glow) return;
     ctx.shadowColor = color;
-    ctx.shadowBlur = art.glow * ctx.getTransform().a;
+    ctx.shadowBlur = art.glow * scale; // sin getTransform(): no asigna por frame
   }
   function drawBlock(art: ArkanoidArt, block: Block) {
     const { color, stripe } = art.blocks[block.color];
@@ -280,22 +293,14 @@ export function createArkanoid(
     const cx = exp.x + exp.w / 2 - size / 2;
     const cy = exp.y + exp.h / 2 - size / 2;
     ctx.fillStyle = art.blocks[exp.color].color;
-    for (const dx of [-1, 1])
-      for (const dy of [-1, 1])
-        ctx.fillRect(
-          cx + dx * (10 + 22 * t),
-          cy + dy * (4 + 10 * t),
-          size,
-          size,
-        );
+    for (let i = 0; i < 4; i++) {
+      const dx = i < 2 ? -1 : 1;
+      const dy = i % 2 ? 1 : -1;
+      ctx.fillRect(cx + dx * (10 + 22 * t), cy + dy * (4 + 10 * t), size, size);
+    }
   }
   function drawArt(art: ArkanoidArt) {
     ctx.save();
-    ctx.fillStyle = art.wall;
-    ctx.fillRect(0, 0, W, 3);
-    ctx.fillRect(0, 0, 3, H);
-    ctx.fillRect(W - 3, 0, 3, H);
-    for (const block of blocks) if (block.alive) drawBlock(art, block);
     for (const exp of explosions) drawExplosion(art, exp);
     ctx.fillStyle = art.paddle;
     glow(art, art.paddle);
@@ -317,10 +322,6 @@ export function createArkanoid(
     ctx.restore();
   }
   function drawSprites() {
-    for (const block of blocks) {
-      if (block.alive)
-        sprite(SPRITES.blocks[block.color], block.x, block.y, block.w, block.h);
-    }
     for (const exp of explosions) {
       const index = Math.min(
         Math.floor((exp.elapsed / EXPLOSION_DURATION) * 4),
@@ -354,9 +355,36 @@ export function createArkanoid(
     ctx.fillText("← →  /  RATÓN  MOVER PALETA", W / 2, H / 2 + 80);
     ctx.fillText("P / ESC  PAUSA", W / 2, H / 2 + 112);
   }
-  function draw() {
+  function drawBoard() {
+    if (!layerStale && layerCtx) {
+      ctx.drawImage(layer, 0, 0, W, H);
+      return;
+    }
     ctx.fillStyle = palette.background;
     ctx.fillRect(0, 0, W, H);
+    const { art } = palette;
+    if (art) {
+      ctx.fillStyle = art.wall;
+      ctx.fillRect(0, 0, W, 3);
+      ctx.fillRect(0, 0, 3, H);
+      ctx.fillRect(W - 3, 0, 3, H);
+    }
+    for (const block of blocks) {
+      if (!block.alive) continue;
+      if (art) drawBlock(art, block);
+      else
+        sprite(SPRITES.blocks[block.color], block.x, block.y, block.w, block.h);
+    }
+    if (!layerCtx) return;
+    if (layer.width !== canvas.width || layer.height !== canvas.height) {
+      layer.width = canvas.width;
+      layer.height = canvas.height;
+    }
+    layerCtx.drawImage(canvas, 0, 0); // el fondo es opaco: no hace falta limpiar
+    layerStale = false;
+  }
+  function draw() {
+    drawBoard();
     if (palette.art) drawArt(palette.art);
     else drawSprites();
     if (status === "ready") drawReadyScreen();
@@ -396,6 +424,7 @@ export function createArkanoid(
     for (const block of blocks) {
       if (!block.alive || !collides(block)) continue;
       block.alive = false;
+      invalidateLayer();
       explosions.push({
         x: block.x,
         y: block.y,
@@ -412,8 +441,13 @@ export function createArkanoid(
       }
       break;
     }
-    for (const exp of explosions) exp.elapsed += dt * 1000;
-    explosions = explosions.filter((exp) => exp.elapsed < EXPLOSION_DURATION);
+    // Compactado en el sitio: filter() crearía un array en cada frame.
+    let active = 0;
+    for (const exp of explosions) {
+      exp.elapsed += dt * 1000;
+      if (exp.elapsed < EXPLOSION_DURATION) explosions[active++] = exp;
+    }
+    explosions.length = active;
     // Pelota perdida.
     if (status === "playing" && ball.y > H) {
       lives--;
@@ -459,6 +493,7 @@ export function createArkanoid(
     resume,
     setSkin(skin) {
       palette = ARKANOID_PALETTES[skin];
+      invalidateLayer();
       draw();
     },
     end() {
@@ -483,6 +518,7 @@ export function createArkanoid(
       document.removeEventListener("visibilitychange", onVisibilityChange);
       canvas.removeEventListener("pointerdown", onPointer);
       canvas.removeEventListener("pointermove", onPointer);
+      layer.removeEventListener("contextrestored", invalidateLayer);
     },
   };
 }

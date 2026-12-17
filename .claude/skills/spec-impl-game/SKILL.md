@@ -1,12 +1,12 @@
 ---
 name: spec-impl-game
-description: Implementa una spec de juego aprobada (mismo flujo que /spec-impl) y al terminar lanza, en serie, skin-designer y mobile-porter sobre ese juego.
+description: Implementa una spec de juego aprobada (mismo flujo que /spec-impl) y al terminar lanza, en serie, skin-designer, mobile-porter y game-performance-booster sobre ese juego.
 disable-model-invocation: true
 argument-hint: <NN-juego-id>
 allowed-tools: Read, Glob, Grep, Edit, Write, AskUserQuestion, Agent, Bash(git status:*), Bash(git branch:*), Bash(git checkout:*), Bash(git log:*), Bash(git diff:*), Bash(git stash:*), Bash(git add:*), Bash(git commit:*), Bash(git show:*), Bash(cat:*), Bash(ls:*), Bash(grep:*)
 ---
 
-# /spec-impl-game — Implementar un juego + skins + revisión móvil
+# /spec-impl-game — Implementar un juego + skins + revisión móvil + rendimiento
 
 ## Session context
 
@@ -47,15 +47,17 @@ Solo cuando **todos** los pasos del plan estén implementados y el usuario haya 
 2. Lanza el agente `skin-designer` (tool `Agent`, `subagent_type: "skin-designer"`). Prompt: el `<id>` del juego, y que se acaba de implementar con la spec `specs/NN-juego-<id>.md`. **Espera su resultado.**
 3. Resume su informe. Si lint/build fallan, o no marcó las skins con `✅` en `references/game-with-themes.md`, pregunta con `AskUserQuestion`: continuar con `mobile-porter` o parar.
 4. Lanza el agente `mobile-porter` (`subagent_type: "mobile-porter"`). Prompt: revisar `/juegos/<id>/jugar` y `/juegos/<id>`, incluido el selector de skins. **Espera su resultado.**
-5. Resumen final, conciso:
+5. Lanza el agente `game-performance-booster` (`subagent_type: "game-performance-booster"`). Prompt: el `<id>` del juego. **Espera su resultado.**
+6. Resumen final, conciso:
    - Rama activa.
    - Fila del juego en `references/game-with-themes.md`.
    - Tabla ruta × viewport de `mobile-porter`.
+   - Tabla de métricas de `game-performance-booster` (antes → después).
    - Pendientes (revisión visual, teléfono real).
    - Recordatorio: verificar criterios de aceptación, pasar la spec a "Implementado" y hacer commit.
 
 ## Reglas de los agentes
 
-- **Nunca en paralelo ni en segundo plano:** `mobile-porter` empieza solo cuando `skin-designer` ha terminado.
+- **Nunca en paralelo ni en segundo plano:** `mobile-porter` empieza solo cuando `skin-designer` ha terminado, y `game-performance-booster` solo cuando `mobile-porter` ha terminado.
 - No lances ninguno si la implementación se interrumpe, queda a medias o hay una ambigüedad sin resolver.
 - Con `AutoCommitSteps: true`, los cambios de los agentes no se commitean solos: el usuario decide.

@@ -334,18 +334,19 @@ export function createTetris(
   function drawGrid() {
     ctx.strokeStyle = "rgba(255,255,255,0.07)";
     ctx.lineWidth = 0.5;
+    // Dos trazos (no uno): los cruces se componen igual que línea a línea.
+    ctx.beginPath();
     for (let c = 1; c < COLS; c++) {
-      ctx.beginPath();
       ctx.moveTo(c * BLOCK, 0);
       ctx.lineTo(c * BLOCK, ROWS * BLOCK);
-      ctx.stroke();
     }
+    ctx.stroke();
+    ctx.beginPath();
     for (let r = 1; r < ROWS; r++) {
-      ctx.beginPath();
       ctx.moveTo(0, r * BLOCK);
       ctx.lineTo(COLS * BLOCK, r * BLOCK);
-      ctx.stroke();
     }
+    ctx.stroke();
   }
   function drawPiece(piece: Piece, y: number, alpha = 1) {
     for (let r = 0; r < piece.shape.length; r++)

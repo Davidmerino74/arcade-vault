@@ -1,0 +1,7 @@
+- [HUD: desplazamientos](hud-desplazamientos.md) — anchos variables en el HUD compartido; arreglo con `Reserve`
+- [Trampas de medición](medicion-trampas.md) — zoom 67% del MCP, emulación pegada, picos falsos
+- [Asteroides: referencia](asteroides-referencia.md) — FPS tras arreglos, neón cumple sin cambios
+- [Arkanoid: referencia](arkanoid-referencia.md) — capa cacheada; x4 jugando lo limita React en dev
+- [Snake: referencia](snake-referencia.md) — `dirty` aplicado; x4 móvil lo limita el toque en el gamepad
+- [Tetris: referencia](tetris-referencia.md) — cumple; margen justo con CPU x4, `dirty` si baja
+- [Ajolote: referencia](ajolote-referencia.md) — sprites neón arreglan x1; sprites y HUD sin verificar
