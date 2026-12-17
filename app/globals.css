@@ -1145,11 +1145,12 @@ a {
   background: var(--green);
   box-shadow: 0 0 6px var(--green);
 }
-/* juegos con motor real (asteroides, tetris, arkanoid): canvas 4:3 dentro del CRT */
+/* juegos con motor real (asteroides, tetris, arkanoid, snake, ajolote): canvas 4:3 dentro del CRT */
 .asteroids-canvas,
 .tetris-canvas,
 .arkanoid-canvas,
-.snake-canvas {
+.snake-canvas,
+.ajolote-canvas {
   position: absolute;
   inset: 0;
   width: 100%;
