@@ -14,7 +14,7 @@ Implementado (specs en `specs/`): 01 portal visual retro, 02 home, 03 acerca + c
 
 - `npm run dev` / `build` / `start` / `lint` / `format` (Prettier)
 - `npm run db:types` — regenera `lib/supabase/database.types.ts` (proyecto linkeado)
-- `npm run db:push` — aplica `supabase/migrations/`
+- `npm run db:push` — aplica `supabase/migrations/` al proyecto remoto (`--remote`)
 
 ## Stack & config notes
 
