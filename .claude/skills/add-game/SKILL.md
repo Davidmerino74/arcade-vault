@@ -85,7 +85,7 @@ Reglas de contenido:
 3. Escribe `specs/NN-juego-<id>.md` directamente, sin pedir permiso. Solo pregunta si ya existe.
 4. Estado `Borrador` (o equivalente de las specs existentes). **Nunca** `Implementado`/`Aprobado` automático.
 5. Verifica que cada `Depends on` existe en `specs/`.
-6. Confirma: ruta, estado, modo (generalización o solo añadir), y "revisa y luego `/spec-impl NN-juego-<id>`". **Para aquí.**
+6. Confirma: ruta, estado, modo (generalización o solo añadir), y "revisa y luego `/spec-impl-game NN-juego-<id>`". **Para aquí.**
 
 ## Reglas duras
 
