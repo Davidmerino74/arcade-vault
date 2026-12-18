@@ -59,3 +59,9 @@ Checklist: `references/security/security-checklist.md`. Ningún secreto entra en
 
 - RLS activo en `games`, `scores` y `profiles`.
 - Migración `20261218120000_revoke_rls_auto_enable.sql`: `rls_auto_enable()` (event trigger, `security definer`) no es invocable por `public`, `anon` ni `authenticated`. Verificar con `get_advisors` (security).
+
+## Perfil al confirmar el email (SPEC 17)
+
+- Migración `20261218140000_profile_on_email_confirmed.sql`: `handle_new_user()` no crea perfil si `email_confirmed_at` es `null`. El trigger `on_auth_user_confirmed` (`after update of email_confirmed_at`) lo crea al confirmar; `on_auth_user_created` sigue cubriendo OAuth (llega confirmado).
+- Evita reservar nombres con emails falsos. Si el nombre se ocupa antes de confirmar, no hay perfil y `/auth/callback` lleva a `/auth/nombre`.
+- Requiere **Confirm email** activado (ver SPEC 15). Sin eso, todo registro nace confirmado y la medida no tiene efecto.
