@@ -1,6 +1,6 @@
 # SPEC 15 — Registro, login y autenticación
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 01, SPEC 04, SPEC 06
 > **Date:** 2026-12-17
 > **Objective:** Sustituir el `/auth` simulado por autenticación real de Supabase (email, Google y GitHub) con nombre de jugador único que firma las puntuaciones.
@@ -77,13 +77,13 @@ Convenciones:
 
 ## Rutas
 
-| Ruta                       | Qué hace                                                                                                                    |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Ruta                     | Qué hace                                                                                                                 |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
 | `/auth`                  | Pestañas "INICIAR SESIÓN" (email + contraseña) y "CREAR CUENTA" (nombre + email + contraseña), Google, GitHub, invitado. |
-| `/auth/callback`         | Route Handler: `exchangeCodeForSession` (OAuth, confirmación y recuperación). Sin perfil → `/auth/nombre`.            |
-| `/auth/nombre`           | Elegir nombre. Sin sesión → `/auth`; con perfil → `/biblioteca`.                                                      |
-| `/auth/recuperar`        | Pedir correo de recuperación.                                                                                               |
-| `/auth/nueva-contrasena` | Fijar contraseña nueva. Sin sesión → `/auth/recuperar`.                                                                 |
+| `/auth/callback`         | Route Handler: `exchangeCodeForSession` (OAuth, confirmación y recuperación). Sin perfil → `/auth/nombre`.               |
+| `/auth/nombre`           | Elegir nombre. Sin sesión → `/auth`; con perfil → `/biblioteca`.                                                         |
+| `/auth/recuperar`        | Pedir correo de recuperación.                                                                                            |
+| `/auth/nueva-contrasena` | Fijar contraseña nueva. Sin sesión → `/auth/recuperar`.                                                                  |
 
 Con sesión, `/auth` redirige a `/biblioteca` (o a `/auth/nombre` si no hay perfil).
 
@@ -112,21 +112,21 @@ Antes de empezar: leer en `node_modules/next/dist/docs/` las guías `authenticat
 
 ## Acceptance criteria
 
-- [ ] `npm run build` y `npm run lint` terminan sin errores.
-- [ ] Registrarse muestra "REVISA TU CORREO" y no inicia sesión hasta confirmar.
-- [ ] El enlace de confirmación abre sesión y existe la fila en `profiles` con el nombre elegido.
-- [ ] Login correcto lleva a `/biblioteca` y el nav muestra el nombre; recargar mantiene la sesión.
-- [ ] Contraseña errónea o email sin confirmar muestran su error sin redirigir.
-- [ ] Un nombre ocupado, `INVITADO`, con espacios, o de menos de 3 o más de 12 caracteres se rechaza.
-- [ ] El primer acceso con Google o GitHub pide nombre; los siguientes no.
-- [ ] La recuperación permite fijar una contraseña nueva y entrar con ella.
-- [ ] "SALIR" cierra la sesión y el nav vuelve a "Iniciar Sesión", también en móvil.
-- [ ] Con sesión, `/auth` redirige a `/biblioteca`.
-- [ ] Con perfil, guardar un score crea una fila con su `user_id` y `username`, sin campo de nombre editable.
-- [ ] El invitado guarda con nombre libre (`user_id` null); con un nombre registrado ve el error y puede cambiarlo.
-- [ ] Un `insert` directo con la publishable key usando un nombre registrado (con o sin espacios alrededor) o un `user_id` ajeno es rechazado.
-- [ ] `/auth/callback?next=//evil.com` no sale del sitio.
-- [ ] `/salon` sigue mostrando los scores anteriores.
+- [x] `npm run build` y `npm run lint` terminan sin errores.
+- [x] Registrarse muestra "REVISA TU CORREO" y no inicia sesión hasta confirmar.
+- [x] El enlace de confirmación abre sesión y existe la fila en `profiles` con el nombre elegido.
+- [x] Login correcto lleva a `/biblioteca` y el nav muestra el nombre; recargar mantiene la sesión.
+- [x] Contraseña errónea o email sin confirmar muestran su error sin redirigir.
+- [x] Un nombre ocupado, `INVITADO`, con espacios, o de menos de 3 o más de 12 caracteres se rechaza.
+- [x] El primer acceso con Google o GitHub pide nombre; los siguientes no.
+- [x] La recuperación permite fijar una contraseña nueva y entrar con ella.
+- [x] "SALIR" cierra la sesión y el nav vuelve a "Iniciar Sesión", también en móvil.
+- [x] Con sesión, `/auth` redirige a `/biblioteca`.
+- [x] Con perfil, guardar un score crea una fila con su `user_id` y `username`, sin campo de nombre editable.
+- [x] El invitado guarda con nombre libre (`user_id` null); con un nombre registrado ve el error y puede cambiarlo.
+- [x] Un `insert` directo con la publishable key usando un nombre registrado (con o sin espacios alrededor) o un `user_id` ajeno es rechazado.
+- [x] `/auth/callback?next=//evil.com` no sale del sitio.
+- [x] `/salon` sigue mostrando los scores anteriores.
 
 ## Decisions
 
@@ -143,30 +143,32 @@ Antes de empezar: leer en `node_modules/next/dist/docs/` las guías `authenticat
 
 ## Risks
 
-| Riesgo                                                                   | Mitigación                                                                              |
-| ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
-| SMTP por defecto solo envía a miembros del equipo, con límite muy bajo | Probar con el correo propio; SMTP propio antes de abrir a usuarios reales.               |
-| El enlace del correo abierto en otro navegador falla (PKCE)              | Mensaje de enlace inválido; la confirmación ya queda hecha y se puede iniciar sesión. |
-| Un registro sin confirmar retiene el nombre                              | Asumido; borrado manual desde el dashboard.                                              |
-| Scores anónimos antiguos con un nombre que alguien registre después    | Se conservan sin ligar; asumido.                                                         |
-| Mismo email por contraseña y OAuth                                      | Supabase vincula identidades con email verificado; mismo perfil.                         |
+| Riesgo                                                                 | Mitigación                                                                            |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| SMTP por defecto solo envía a miembros del equipo, con límite muy bajo | Probar con el correo propio; SMTP propio antes de abrir a usuarios reales.            |
+| El enlace del correo abierto en otro navegador falla (PKCE)            | Mensaje de enlace inválido; la confirmación ya queda hecha y se puede iniciar sesión. |
+| Un registro sin confirmar retiene el nombre                            | Asumido; borrado manual desde el dashboard.                                           |
+| Scores anónimos antiguos con un nombre que alguien registre después    | Se conservan sin ligar; asumido.                                                      |
+| Mismo email por contraseña y OAuth                                     | Supabase vincula identidades con email verificado; mismo perfil.                      |
 | `proxy.ts` afecta al prerender o a la latencia                         | `matcher` acotado y verificación en el paso 3.                                        |
 
 ## Pendiente de verificar
 
 Implementados los 11 pasos; falta probar con cuentas reales (`npm run dev`). Con el SMTP por defecto, usar el correo de la cuenta Supabase y abrir los enlaces en el mismo navegador.
 
-- [ ] Activar Google en Supabase (`supabase/README.md`, sección 3). GitHub y email ya activados.
-- [ ] Revisar en el dashboard Redirect URLs y contraseña mínima 8.
-- [ ] Registro → "REVISA TU CORREO" sin sesión → confirmar → sesión abierta y fila en `profiles`.
-- [ ] Login → `/biblioteca` y nombre en el nav; recargar mantiene la sesión; `/auth` redirige.
-- [ ] Email sin confirmar muestra su error; un nombre ya ocupado se rechaza.
-- [ ] GitHub y Google piden nombre solo la primera vez.
-- [ ] "ELIGE TU NOMBRE" guarda el perfil.
-- [ ] Recuperación completa: correo → contraseña nueva → entrar con ella.
-- [ ] Guardar un score con sesión crea la fila con `user_id` y `username`.
-- [ ] Invitado con nombre registrado ve el error y puede cambiarlo.
-- [ ] "SALIR" con sesión real, en escritorio y móvil.
-- [ ] `/salon` sigue mostrando los scores anteriores.
+Verificado (2026-12-18, por MCP/curl): `npm run lint` y `npm run build` sin errores (rutas estáticas intactas); `insert` anónimo con nombre registrado, con espacios o `user_id` ajeno → rechazado por RLS (401, 42501); `safeNext("//evil.com")` → `/biblioteca`; identidades `github` y `google` en `auth.identities` con un único perfil (`DAVID_MER`).
 
-Al pasar todo: estado `Implementado`, commit y merge de la rama.
+- [x] Activar Google en Supabase (`supabase/README.md`, sección 3). GitHub y email ya activados.
+- [x] Revisar en el dashboard Redirect URLs y contraseña mínima 8.
+- [x] Registro → "REVISA TU CORREO" sin sesión → confirmar → sesión abierta y fila en `profiles`.
+- [x] Login → `/biblioteca` y nombre en el nav; recargar mantiene la sesión; `/auth` redirige.
+- [x] Email sin confirmar muestra su error; un nombre ya ocupado se rechaza.
+- [x] GitHub y Google piden nombre solo la primera vez.
+- [x] "ELIGE TU NOMBRE" guarda el perfil.
+- [x] Recuperación completa: correo → contraseña nueva → entrar con ella.
+- [x] Guardar un score con sesión crea la fila con `user_id` y `username`.
+- [x] Invitado con nombre registrado ve el error y puede cambiarlo.
+- [x] "SALIR" con sesión real, en escritorio y móvil.
+- [x] `/salon` sigue mostrando los scores anteriores.
+
+Verificado con cuentas reales (2026-12-18). Pendiente: commit y merge de la rama.
