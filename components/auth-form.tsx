@@ -1,19 +1,17 @@
 "use client";
-
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AUTH_ERRORS, authErrorMessage } from "@/lib/auth/messages";
 import {
+  isStrongPassword,
   isValidEmail,
   isValidUsername,
   normalizeUsername,
-  PASSWORD_MIN,
+  PASSWORD_HINT,
 } from "@/lib/auth/validation";
 import { createClient } from "@/lib/supabase/client";
-
 type Tab = "in" | "up";
-
 export function AuthForm({
   initialTab = "in",
   initialError = null,
@@ -27,7 +25,6 @@ export function AuthForm({
   const [error, setError] = useState(initialError);
   const [busy, setBusy] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
-
   // Con cacheComponents la página se conserva oculta: al salir se limpia.
   useLayoutEffect(() => {
     const form = formRef;
@@ -37,7 +34,6 @@ export function AuthForm({
       setSentTo(null);
     };
   }, []);
-
   // Al volver atrás desde Google/GitHub el navegador restaura la página tal cual.
   useEffect(() => {
     const restore = (e: PageTransitionEvent) => {
@@ -46,7 +42,6 @@ export function AuthForm({
     window.addEventListener("pageshow", restore);
     return () => window.removeEventListener("pageshow", restore);
   }, []);
-
   const signInWith = async (provider: "google" | "github") => {
     setError(null);
     setBusy(true);
@@ -63,13 +58,11 @@ export function AuthForm({
     }
     setBusy(false);
   };
-
   const changeTab = (next: Tab) => {
     setTab(next);
     setError(null);
     setSentTo(null);
   };
-
   const signIn = async (email: string, password: string) => {
     if (!password) return setError(AUTH_ERRORS.missingPassword);
     setBusy(true);
@@ -89,10 +82,9 @@ export function AuthForm({
       .maybeSingle();
     router.replace(profile || profileError ? "/biblioteca" : "/auth/nombre");
   };
-
   const signUp = async (username: string, email: string, password: string) => {
     if (!isValidUsername(username)) return setError(AUTH_ERRORS.username);
-    if (password.length < PASSWORD_MIN) return setError(AUTH_ERRORS.password);
+    if (!isStrongPassword(password)) return setError(AUTH_ERRORS.password);
     setBusy(true);
     const supabase = createClient();
     const { data: taken, error: checkError } = await supabase
@@ -118,7 +110,6 @@ export function AuthForm({
     formRef.current?.reset();
     setSentTo(email);
   };
-
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (busy) return;
@@ -140,7 +131,6 @@ export function AuthForm({
       setBusy(false);
     }
   };
-
   const submitLabel =
     tab === "in"
       ? busy
@@ -149,7 +139,6 @@ export function AuthForm({
       : busy
         ? "CREANDO CUENTA…"
         : "CREAR CUENTA";
-
   return (
     <div className="av-auth-wrap fade-in">
       <div className="auth-card">
@@ -168,7 +157,6 @@ export function AuthForm({
             ACCESO AL SISTEMA · v2.6
           </div>
         </div>
-
         {sentTo ? (
           <div className="auth-notice" role="status">
             <h3>REVISA TU CORREO</h3>
@@ -204,7 +192,6 @@ export function AuthForm({
                 CREAR CUENTA
               </button>
             </div>
-
             <form ref={formRef} onSubmit={submit} noValidate>
               {tab === "up" && (
                 <div className="field slide-in">
@@ -246,24 +233,19 @@ export function AuthForm({
                   placeholder="••••••••"
                 />
                 {tab === "up" && (
-                  <span className="field-hint">
-                    Mínimo {PASSWORD_MIN} caracteres.
-                  </span>
+                  <span className="field-hint">{PASSWORD_HINT}</span>
                 )}
               </div>
-
               {tab === "in" && (
                 <Link href="/auth/recuperar" className="auth-link">
                   ¿OLVIDASTE LA CONTRASEÑA?
                 </Link>
               )}
-
               {error && (
                 <p className="form-error" role="alert">
                   ▸ {error}
                 </p>
               )}
-
               <button
                 className="btn lg"
                 type="submit"
@@ -273,7 +255,6 @@ export function AuthForm({
                 {submitLabel}
               </button>
             </form>
-
             <button
               type="button"
               className="btn ghost"
@@ -282,7 +263,6 @@ export function AuthForm({
             >
               JUGAR COMO INVITADO
             </button>
-
             <div className="auth-divider">O CONTINÚA CON</div>
             <div className="social">
               <button
@@ -304,7 +284,6 @@ export function AuthForm({
             </div>
           </>
         )}
-
         <div
           style={{
             marginTop: 18,

@@ -38,3 +38,24 @@ SMTP y plantillas: por defecto. El SMTP por defecto solo envía a miembros del e
    - Authorization callback URL: `https://xmxsiikcqplpkwrcwqlm.supabase.co/auth/v1/callback`
 2. Generar un client secret.
 3. Supabase → Sign In / Providers → **GitHub**: activar y pegar Client ID y Client Secret.
+
+## Seguridad: configuración manual del dashboard (SPEC 16)
+
+Checklist: `references/security/security-checklist.md`. Ningún secreto entra en el repo.
+
+### 1. Contraseña (Authentication → Sign In / Providers → Email)
+
+- **Minimum password length:** `8`.
+- **Password requirements:** minúsculas, mayúsculas, dígitos y símbolos. El dashboard manda: `isStrongPassword` en `lib/auth/validation.ts` debe reflejarlo (si cambia uno, cambiar el otro).
+- **Prevent use of leaked passwords** (leaked password protection, HaveIBeenPwned): requiere plan Pro. **Excepción documentada (2026-12-18):** el proyecto está en plan gratuito, así que sigue desactivado y el advisor `auth_leaked_password_protection` permanece en WARN. Activar al pasar a Pro.
+
+### 2. Rate limit por IP (Authentication → Rate Limits)
+
+- **Rate limit for sign-ups and sign-ins:** `10` requests/5 min por IP, es decir 120 por hora (aplicado el 2026-12-18; el valor por defecto era 30). Agrupa registros e inicios de sesión.
+- **Rate limit for sending emails:** `2` emails/h (límite del SMTP por defecto). Limita los correos de confirmación; se resuelve con SMTP propio (fuera de SPEC 16).
+- Si bloquea a usuarios legítimos tras una misma IP (aula, oficina), subir el valor. No requiere cambio de código.
+
+### 3. Base de datos
+
+- RLS activo en `games`, `scores` y `profiles`.
+- Migración `20261218120000_revoke_rls_auto_enable.sql`: `rls_auto_enable()` (event trigger, `security definer`) no es invocable por `public`, `anon` ni `authenticated`. Verificar con `get_advisors` (security).
