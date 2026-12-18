@@ -1,6 +1,6 @@
 # SPEC 02 — Home page (landing)
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 01
 > **Date:** 2026-12-09
 > **Objective:** Añadir la landing Home en `/` según `references/templates/home-about/` (hero, por qué, juegos, stats, actividad, precios, CTA final), mover la biblioteca a `/biblioteca` y actualizar nav y estilos.
