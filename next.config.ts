@@ -1,8 +1,27 @@
 import type { NextConfig } from "next";
-
+const securityHeaders = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  {
+    key: "Permissions-Policy",
+    value: "camera=(), microphone=(), geolocation=()",
+  },
+  // HSTS solo en producción (evita fijar HTTPS en localhost). Sin preload.
+  ...(process.env.NODE_ENV === "production"
+    ? [
+        {
+          key: "Strict-Transport-Security",
+          value: "max-age=63072000; includeSubDomains",
+        },
+      ]
+    : []),
+];
 const nextConfig: NextConfig = {
-  /* config options here */
-  allowedDevOrigins: ['10.212.134.204'],
+  async headers() {
+    return [{ source: "/(.*)", headers: securityHeaders }];
+  },
+  allowedDevOrigins: ["10.212.134.204"],
   experimental: {
     agentFeedback: true,
   },
@@ -17,5 +36,4 @@ const nextConfig: NextConfig = {
     },
   },
 };
-
 export default nextConfig;

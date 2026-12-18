@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Arcade Vault: plataforma online para jugar y competir por la puntuación más alta. UI y textos en español.
 
-Implementado (specs en `specs/`): 01 portal visual retro, 02 home, 03 acerca + contacto, 04 integración Supabase, 05 asteroides, 06 leaderboard + tabla `games`, 07 tetris, 08 arkanoid, 09 snake, 11 controles táctiles, 12 apariencia gamepad, 13 ajolote, 14 laberinto neón (`laberinto-puntos`), 15 autenticación.
+Implementado (specs en `specs/`): 01 portal visual retro, 02 home, 03 acerca + contacto, 04 integración Supabase, 05 asteroides, 06 leaderboard + tabla `games`, 07 tetris, 08 arkanoid, 09 snake, 11 controles táctiles, 12 apariencia gamepad, 13 ajolote, 14 laberinto neón (`laberinto-puntos`), 15 autenticación, 16 medidas de seguridad.
 
 Pendiente: 10 mensajero neón (`mensajero-neon`), spec aprobada sin implementar.
 
@@ -38,9 +38,10 @@ Pendiente: 10 mensajero neón (`mensajero-neon`), spec aprobada sin implementar.
 - Táctil (obligatorio en todo juego): `touch` en el registro, `press`/`release` en el motor (misma lógica que el teclado), "TOCA PARA EMPEZAR" con `TOUCH_QUERY` (`lib/games/touch.ts`), gamepad (cruceta + A/B, SPEC 12) en `components/games/touch-controls.tsx`. Sin scroll en 375×667 y 667×375.
 - Migraciones `supabase/migrations/`: una por juego nuevo (fila en `games`, política de scores).
 - Skins (`clasico` default, `neon`, `retro`): base en `lib/games/skins.ts`, paletas en `lib/games/<juego>-skins.ts`, selector `components/games/skin-picker.tsx` + hook `use-skin.ts`. Estado por juego en `references/game-with-themes.md` (tetris pendiente).
-- Auth (SPEC 15): Supabase (email, Google, GitHub; PKCE por `/auth/callback`). `proxy.ts` refresca sesión. Cliente: `components/auth/use-session.ts` (layout estático); servidor: `getClaims()`. Perfil `profiles.username` único e inmutable; `scores.user_id`; RLS reserva nombres registrados a su dueño. Helpers en `lib/auth/`. Dashboard: `supabase/README.md`. Rutas públicas todas.
+- Auth (SPEC 15): Supabase (email, Google, GitHub; PKCE por `/auth/callback`). `proxy.ts` refresca sesión. Cliente: `components/auth/use-session.ts` (layout estático); servidor: `getClaims()`. Perfil `profiles.username` único e inmutable; `scores.user_id`; RLS reserva nombres registrados a su dueño. Helpers en `lib/auth/`. Dashboard: `supabase/README.md`. Rutas públicas todas. Contraseña: `isStrongPassword` (`lib/auth/validation.ts`) debe reflejar los requisitos del dashboard (mín. 8 + minúscula, mayúscula, número, símbolo).
+- Seguridad (SPEC 16): headers en `next.config.ts` (HSTS solo producción; sin CSP); `proxy.ts` redirige `/auth/recuperar` con sesión; rate limit 10/5 min por IP y excepción leaked passwords (plan Pro) en `supabase/README.md`. Sin warnings salvo ese.
 - Contacto: `app/acerca/actions.ts` + `lib/contact.ts` (Resend).
-- `references/` (`started-games/`, `templates/`, `source-assets/`, `gamepad-assets/`): material de partida/diseño, solo lectura; el hook lo ignora. Excepciones escribibles (estado): `game-suggestions-todo.md` (`game-planner`), `game-with-themes.md` (`skin-designer`).
+- `references/` (`started-games/`, `templates/`, `source-assets/`, `gamepad-assets/`): material de partida/diseño, solo lectura; el hook lo ignora. Excepciones escribibles (estado): `game-suggestions-todo.md` (`game-planner`), `game-with-themes.md` (`skin-designer`), `security/audit-log.md` (`security-auditor`).
 
 ## Skills y workflow
 
@@ -55,13 +56,14 @@ Flujo juego nuevo: `game-planner` → `/add-game` → `/spec-impl-game`. Alterna
 
 Agentes (definición y detalle en `.claude/agents/<nombre>.md`; memoria en `.claude/agent-memory/<nombre>/`):
 
-| Agente                     | Qué hace                                                 |
-| -------------------------- | -------------------------------------------------------- |
-| `game-planner`             | Decide qué juego nuevo encaja y lleva el To Do           |
-| `game-jam`                 | Tema → 1 juego, 2–3 specs variantes en `specs/game-jam/` |
-| `skin-designer`            | Aplica las skins a **un** juego                          |
-| `mobile-porter`            | Audita y corrige la vista en escritorio y móvil          |
-| `game-performance-booster` | Mide y corrige el rendimiento de **un** juego            |
+| Agente                     | Qué hace                                                            |
+| -------------------------- | ------------------------------------------------------------------- |
+| `game-planner`             | Decide qué juego nuevo encaja y lleva el To Do                      |
+| `game-jam`                 | Tema → 1 juego, 2–3 specs variantes en `specs/game-jam/`            |
+| `skin-designer`            | Aplica las skins a **un** juego                                     |
+| `mobile-porter`            | Audita y corrige la vista en escritorio y móvil                     |
+| `game-performance-booster` | Mide y corrige el rendimiento de **un** juego                       |
+| `security-auditor`         | "audita/revisa seguridad": informe de BD y app + bitácora `references/security/audit-log.md`; no cambia código |
 
 ## Tooling Claude
 

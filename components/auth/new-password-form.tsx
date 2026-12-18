@@ -1,17 +1,14 @@
 "use client";
-
 import { useRouter } from "next/navigation";
 import { useLayoutEffect, useRef, useState } from "react";
 import { AUTH_ERRORS, authErrorMessage } from "@/lib/auth/messages";
-import { PASSWORD_MIN } from "@/lib/auth/validation";
+import { isStrongPassword, PASSWORD_HINT } from "@/lib/auth/validation";
 import { createClient } from "@/lib/supabase/client";
-
 export function NewPasswordForm() {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-
   // Con cacheComponents la página se conserva oculta: al salir se limpia.
   useLayoutEffect(() => {
     const form = formRef;
@@ -21,7 +18,6 @@ export function NewPasswordForm() {
       setBusy(false);
     };
   }, []);
-
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (busy) return;
@@ -29,7 +25,7 @@ export function NewPasswordForm() {
       new FormData(e.currentTarget).get("password") ?? "",
     );
     setError(null);
-    if (password.length < PASSWORD_MIN) return setError(AUTH_ERRORS.password);
+    if (!isStrongPassword(password)) return setError(AUTH_ERRORS.password);
     setBusy(true);
     try {
       const { error } = await createClient().auth.updateUser({ password });
@@ -40,7 +36,6 @@ export function NewPasswordForm() {
     }
     setBusy(false);
   };
-
   return (
     <div className="av-auth-wrap fade-in">
       <div className="auth-card">
@@ -60,7 +55,7 @@ export function NewPasswordForm() {
               aria-describedby="new-pass-hint"
             />
             <span className="field-hint" id="new-pass-hint">
-              Mínimo {PASSWORD_MIN} caracteres.
+              {PASSWORD_HINT}
             </span>
           </div>
           {error && (

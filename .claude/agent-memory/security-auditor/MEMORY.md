@@ -1,0 +1,1 @@
+- [Línea base 2026-12-18](baseline.md) — RLS/políticas/funciones verificadas, aceptados y recurrentes
