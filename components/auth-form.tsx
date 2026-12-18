@@ -162,7 +162,9 @@ export function AuthForm({
             <h3>REVISA TU CORREO</h3>
             <p>
               Si {sentTo} puede registrarse, recibirá un enlace para confirmar
-              la cuenta. Ábrelo en este mismo navegador.
+              la cuenta. Ábrelo en este mismo navegador. Tu nombre se reserva al
+              confirmar el email; si otra persona lo confirma antes, te pediremos
+              otro.
             </p>
             <button
               type="button"
@@ -207,7 +209,8 @@ export function AuthForm({
                     style={{ textTransform: "uppercase" }}
                   />
                   <span className="field-hint">
-                    3-12 caracteres: letras, números y _. No se puede cambiar.
+                    3-12 caracteres: letras, números y _. No se puede cambiar. Se
+                    reserva al confirmar el email.
                   </span>
                 </div>
               )}
