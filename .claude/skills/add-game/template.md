@@ -71,7 +71,7 @@ Antes de empezar: leer en `node_modules/next/dist/docs/` lo relativo a Client Co
 
 {{Si generalización: pasos G1–G5 primero (ver bloque), cada uno verificando que Asteroides sigue igual.}}
 
-1. **Migración.** Fila en `games` {{y política/columna}}. `npm run db:push`, `npm run db:types`. Verificar: `select count(*) from games` = {{N}}.
+1. **Migración.** Fila en `games` {{y política/columna}}, solo como fichero en `supabase/migrations/` (nunca `apply_migration` ni SQL directo por MCP). `npm run db:push`, `npm run db:types`. Verificar: `select count(*) from games` = {{N}}.
 2. **Catálogo y portada.** Estilo `cover-{{id}}`. Verificar: aparece en biblioteca y `/juegos/{{id}}` carga.
 3. **Motor.** Portar/crear `lib/games/{{id}}.ts` con el contrato. Verificar: `npm run build`.
 4. **Componente.** `components/games/{{id}}-canvas.tsx` con `useEffectEvent`, `destroy()` al desmontar.

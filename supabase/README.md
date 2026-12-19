@@ -8,7 +8,7 @@ Run `supabase --help` to see what the CLI can do, or read the [local development
 
 ## Autenticación: configuración manual del dashboard (SPEC 15)
 
-Proyecto `xmxsiikcqplpkwrcwqlm`. Ningún client secret entra en el repo: se pegan solo en el dashboard.
+Proyecto `xmxsiikcqplpkwrcwqlm` (**dev**; para producción ver `PRODUCTION.md`). Ningún client secret entra en el repo: se pegan solo en el dashboard.
 
 ### 1. URLs (Authentication → URL Configuration)
 
