@@ -56,6 +56,10 @@ Solo cuando **todos** los pasos del plan estén implementados y el usuario haya 
    - Pendientes (revisión visual, teléfono real).
    - Recordatorio: verificar criterios de aceptación, pasar la spec a "Implementado" y hacer commit.
 
+## Base de datos
+
+Todo cambio en la BD (filas de `games`, políticas, columnas) = fichero en `supabase/migrations/` + `npm run db:push` + `npm run db:types`. Nunca `apply_migration` ni SQL de escritura por MCP (lo bloquea el hook `db-migrations-guard`).
+
 ## Reglas de los agentes
 
 - **Nunca en paralelo ni en segundo plano:** `mobile-porter` empieza solo cuando `skin-designer` ha terminado, y `game-performance-booster` solo cuando `mobile-porter` ha terminado.

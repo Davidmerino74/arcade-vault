@@ -2,6 +2,8 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "./database.types";
 const GUEST_ONLY_PATHS = new Set(["/auth/recuperar"]);
+/** `/juegos/<id>/jugar`: solo usuarios registrados. */
+const PLAY_PATH = /^\/juegos\/[^/]+\/jugar\/?$/;
 /** Refresca la sesión y reescribe las cookies en la petición y la respuesta. */
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -33,11 +35,18 @@ export async function updateSession(request: NextRequest) {
   // Con sesión iniciada, /auth/recuperar no tiene sentido: a la biblioteca. (/auth ya redirige en su página, respetando /auth/nombre.)
   // (/auth/callback, /auth/nombre y /auth/nueva-contrasena necesitan sesión y se dejan pasar.)
   const { pathname } = request.nextUrl;
-  if (data?.claims && GUEST_ONLY_PATHS.has(pathname.replace(/\/$/, ""))) {
-    const redirect = NextResponse.redirect(new URL("/biblioteca", request.url));
+  const redirectTo = (path: string) => {
+    const redirect = NextResponse.redirect(new URL(path, request.url));
     // Conserva las cookies de sesión refrescadas.
     response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
     return redirect;
+  };
+  if (data?.claims && GUEST_ONLY_PATHS.has(pathname.replace(/\/$/, ""))) {
+    return redirectTo("/biblioteca");
+  }
+  // Jugar exige sesión (también cubre las server actions, que van a esta ruta).
+  if (!data?.claims && PLAY_PATH.test(pathname)) {
+    return redirectTo("/auth");
   }
   return response;
 }
